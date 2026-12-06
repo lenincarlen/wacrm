@@ -23,6 +23,10 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
  */
 export const HANDOFF_SENTINEL = '[[HANDOFF]]'
 
+/** Upper bound for `auto_reply_max_per_conversation` (DB CHECK in
+ *  migration 061). Shared by the settings form and the config route. */
+export const AI_REPLY_MAX_PER_CONVERSATION_LIMIT = 500
+
 /** Cap on generated reply length — keeps WhatsApp replies short and
  *  bounds token spend on the caller's own key. */
 export const MAX_OUTPUT_TOKENS = 1024

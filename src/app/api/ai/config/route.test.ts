@@ -135,3 +135,20 @@ describe('POST /api/ai/config stored key reuse', () => {
     expect(h.updates[0]).toMatchObject({ base_url: 'https://1.1.1.1/v1', api_key: 'enc:new-key' })
   })
 })
+
+describe('POST /api/ai/config reply cap', () => {
+  const base = { provider: 'openai_compatible', model: 'm', base_url: 'https://8.8.8.8/v1' }
+
+  it('accepts caps above the old limit of 20', async () => {
+    const res = await post({ ...base, auto_reply_max_per_conversation: 120 })
+    expect(res.status).toBe(200)
+    expect(h.updates[0]).toMatchObject({ auto_reply_max_per_conversation: 120 })
+  })
+
+  it('clamps the cap to the 1–500 range', async () => {
+    await post({ ...base, auto_reply_max_per_conversation: 9999 })
+    await post({ ...base, auto_reply_max_per_conversation: 0 })
+    expect(h.updates[0]).toMatchObject({ auto_reply_max_per_conversation: 500 })
+    expect(h.updates[1]).toMatchObject({ auto_reply_max_per_conversation: 1 })
+  })
+})
