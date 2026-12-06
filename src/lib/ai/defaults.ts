@@ -49,6 +49,25 @@ export function aiEffort(): AiEffort | null {
   return AI_EFFORT_LEVELS.find((level) => level === raw) ?? null
 }
 
+const DEFAULT_REPLY_DEBOUNCE_MS = 8_000
+const MAX_REPLY_DEBOUNCE_MS = 15_000
+
+/**
+ * How long auto-reply waits after an inbound before answering, so a
+ * customer who types "Hola" / "quería un vuelo" / "a Bogotá" in quick
+ * succession gets ONE reply to the whole batch. If another message lands
+ * during the wait, this run stands down and the newer one answers.
+ * Override with `AI_REPLY_DEBOUNCE_MS` (0 disables; capped at 15 s so the
+ * wait plus the model call fit inside the webhook's 60 s budget).
+ */
+export function aiReplyDebounceMs(): number {
+  const raw = process.env.AI_REPLY_DEBOUNCE_MS
+  if (raw === undefined || raw.trim() === '') return DEFAULT_REPLY_DEBOUNCE_MS
+  const n = Number(raw)
+  if (!Number.isFinite(n) || n < 0) return DEFAULT_REPLY_DEBOUNCE_MS
+  return Math.min(Math.floor(n), MAX_REPLY_DEBOUNCE_MS)
+}
+
 /** How many recent text messages to feed the model. Override with
  *  `AI_CONTEXT_MESSAGE_LIMIT`. */
 export function aiContextMessageLimit(): number {

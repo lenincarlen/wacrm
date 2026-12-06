@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { AiConfig } from './types'
 
 // Shared, hoisted mock state so the module mocks can close over it.
@@ -113,6 +113,8 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
 }
 
 beforeEach(() => {
+  // The batching wait is covered by its own block below.
+  vi.stubEnv('AI_REPLY_DEBOUNCE_MS', '0')
   h.state.conv = {
     assigned_agent_id: null,
     ai_autoreply_disabled: false,
@@ -134,6 +136,47 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+})
+
+describe('dispatchInboundToAiReply — batching consecutive messages', () => {
+  it('waits before answering, then replies when no newer message arrived', async () => {
+    vi.stubEnv('AI_REPLY_DEBOUNCE_MS', '8000')
+    vi.useFakeTimers()
+
+    const run = dispatchInboundToAiReply(ARGS)
+    await vi.advanceTimersByTimeAsync(7_999)
+    expect(h.buildConversationContext).not.toHaveBeenCalled()
+    expect(h.generateReply).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+    await run
+    expect(h.generateReply).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('stands down without calling the model when a newer message arrived during the wait', async () => {
+    vi.stubEnv('AI_REPLY_DEBOUNCE_MS', '8000')
+    vi.useFakeTimers()
+    h.state.latestInbound = [{ message_id: 'wamid.newer' }]
+
+    const run = dispatchInboundToAiReply(ARGS)
+    await vi.advanceTimersByTimeAsync(8_000)
+    await run
+    expect(h.buildConversationContext).not.toHaveBeenCalled()
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('does not wait when there is no inbound id to compare against', async () => {
+    vi.stubEnv('AI_REPLY_DEBOUNCE_MS', '8000')
+    await dispatchInboundToAiReply({ ...ARGS, inboundMessageId: undefined })
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
