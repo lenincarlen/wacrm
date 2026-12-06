@@ -1,0 +1,22 @@
+# Caddy on the VPS host (apt install caddy) → /etc/caddy/Caddyfile
+# Replace the two domains, then: sudo systemctl reload caddy
+# Caddy obtains and renews the HTTPS certificates automatically.
+
+# The app (panel + WhatsApp webhook).
+crm.example.com {
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Self-hosted Supabase API. Only the paths the app uses are published;
+# everything else on the gateway (including the Studio dashboard) answers
+# 404 from outside. Open Studio through an SSH tunnel instead:
+#   ssh -L 8000:127.0.0.1:8000 user@server   →  http://localhost:8000
+api.example.com {
+	@supabase path /rest/v1/* /auth/v1/* /storage/v1/* /realtime/v1/*
+	handle @supabase {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		respond 404
+	}
+}

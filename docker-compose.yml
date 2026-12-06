@@ -23,8 +23,11 @@ services:
     environment:
       PORT: 3000
     # Host side only — HOST_PORT=8080 publishes the app on :8080.
+    # Bound to 127.0.0.1 by default: on a VPS the app sits behind a
+    # reverse proxy (Caddy) and Docker would otherwise bypass the host
+    # firewall. Set HOST_BIND=0.0.0.0 to expose it directly.
     ports:
-      - '${HOST_PORT:-3000}:3000'
+      - '${HOST_BIND:-127.0.0.1}:${HOST_PORT:-3000}:3000'
     restart: unless-stopped
     healthcheck:
       test:
@@ -38,3 +41,26 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+
+  # Built-in scheduler: once a minute it calls the app's cron endpoints
+  # (automation Wait steps, flow timeouts) with AUTOMATION_CRON_SECRET in
+  # the x-cron-secret header. Until that variable is set in .env.local the
+  # endpoints answer 503 and nothing runs. Disable with
+  # `docker compose up --scale cron=0` if you schedule them elsewhere.
+  cron:
+    image: curlimages/curl:8.11.1
+    env_file:
+      - .env.local
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        while true; do
+          for path in /api/automations/cron /api/flows/cron; do
+            curl -fsS -m 50 -H "x-cron-secret: $${AUTOMATION_CRON_SECRET}" "http://app:3000$$path" > /dev/null || echo "[cron] $$path failed"
+          done
+          sleep 60
+        done

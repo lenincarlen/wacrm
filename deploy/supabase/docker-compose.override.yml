@@ -1,0 +1,25 @@
+# Copy this file into the self-hosted Supabase directory
+# (e.g. /opt/supabase-project/docker-compose.override.yml).
+#
+# Supabase's docker-compose.yml publishes the API gateway (8000, which
+# also serves the Studio dashboard) and the Postgres pooler (5432/6543)
+# on every interface. Docker bypasses host firewalls such as ufw, so
+# without this file they are reachable from the internet. Here they are
+# bound to 127.0.0.1: Caddy reaches the API locally, and Postgres is only
+# reachable from the server itself (or through an SSH tunnel).
+#
+# `!override` replaces the port list instead of appending to it and
+# needs Docker Compose v2.24.4 or newer.
+#
+# Check after starting:  ss -tlnp | grep -E ':(8000|5432|6543)\b'
+# Every line must show 127.0.0.1, never 0.0.0.0 or [::].
+
+services:
+  api-gw:
+    ports: !override
+      - '127.0.0.1:${API_GW_HTTP_PORT:-8000}:8000/tcp'
+
+  supavisor:
+    ports: !override
+      - '127.0.0.1:${POSTGRES_PORT}:5432'
+      - '127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION}:6543'

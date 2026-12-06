@@ -9,6 +9,44 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Pre-1.0, `MINOR` bumps cover new modules; `PATCH` bumps cover bug fixes
 and polish.
 
+## [Unreleased]
+
+AI auto-reply groundwork for a business assistant: replies to a burst of
+customer messages once, uses the official Anthropic SDK, and allows
+longer conversations.
+
+> **Migration required:** apply `supabase/migrations/061_ai_reply_limits.sql`
+> (widens the per-conversation auto-reply cap from 1–20 to 1–500; existing
+> values are kept).
+
+### Added
+
+- **Message batching for auto-reply.** After an inbound message the bot
+  waits `AI_REPLY_DEBOUNCE_MS` (default 8 s, max 15 s, 0 disables); if the
+  customer keeps typing, only the newest message is answered, covering the
+  whole batch.
+- **`AI_EFFORT`** (optional) sets Anthropic's reasoning effort.
+- **Scheduler service in `docker-compose.yml`** (`cron`) that calls the
+  automation and flow cron endpoints every minute.
+- Spanish VPS deployment guide with self-hosted Supabase:
+  `docs/despliegue-vps.md`, plus `deploy/` (Caddy config that publishes
+  only the Supabase API paths the app uses, a Compose override that binds
+  Supabase's gateway and Postgres pooler to 127.0.0.1, and `backup.sh`
+  for daily database + Storage backups with optional off-site copy).
+
+### Changed
+
+- The Anthropic provider now uses the official `@anthropic-ai/sdk`, caches
+  the system prompt and conversation prefix, and hands the conversation to
+  a human when the model declines to answer. On models that support it,
+  the server-side refusal fallback is enabled.
+- The suggested Anthropic model is now `claude-opus-5-5` (the model stays
+  a free-text field chosen by the admin).
+- The per-conversation auto-reply cap goes up to 500 (was 20).
+- **`docker-compose.yml` now publishes the app on `127.0.0.1` only**, so it
+  is not exposed past the host firewall. Set `HOST_BIND=0.0.0.0` to keep
+  the old behaviour (direct access without a reverse proxy).
+
 ## [0.8.1] — 2026-07-10
 
 Fixes inbound chats fragmenting into multiple threads for the same
