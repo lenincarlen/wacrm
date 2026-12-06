@@ -12,7 +12,7 @@ import type { AiProvider } from './types'
  */
 export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
   openai: 'gpt-5.4-mini',
-  anthropic: 'claude-haiku-4-5-20251001',
+  anthropic: 'claude-opus-5-5',
   openai_compatible: 'model-id',
 }
 
@@ -34,6 +34,19 @@ const DEFAULT_CONTEXT_MESSAGE_LIMIT = 20
 export function aiRequestTimeoutMs(): number {
   const raw = Number(process.env.AI_REQUEST_TIMEOUT_MS)
   return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_REQUEST_TIMEOUT_MS
+}
+
+const AI_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
+export type AiEffort = (typeof AI_EFFORT_LEVELS)[number]
+
+/**
+ * Anthropic reasoning effort (`output_config.effort`). Set with
+ * `AI_EFFORT`; unset (or an unknown value) means "don't send it", because
+ * older models reject the parameter. `low` suits short chat replies.
+ */
+export function aiEffort(): AiEffort | null {
+  const raw = process.env.AI_EFFORT?.trim().toLowerCase()
+  return AI_EFFORT_LEVELS.find((level) => level === raw) ?? null
 }
 
 /** How many recent text messages to feed the model. Override with

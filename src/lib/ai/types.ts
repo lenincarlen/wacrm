@@ -54,6 +54,9 @@ export interface AiUsage {
 export interface ProviderResult {
   text: string
   usage: AiUsage | null
+  /** True when the provider declined to answer (safety refusal). The
+   *  turn is then treated as a handoff to a human. */
+  refused?: boolean
 }
 
 /** Outcome of a generation call. */

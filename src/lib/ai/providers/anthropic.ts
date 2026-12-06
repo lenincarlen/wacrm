@@ -1,22 +1,29 @@
+import Anthropic from '@anthropic-ai/sdk'
 import { AiError, type ChatMessage, type ProviderResult } from '../types'
-import { MAX_OUTPUT_TOKENS } from '../defaults'
-import {
-  mergeConsecutive,
-  normalizeUsage,
-  providerHttpError,
-  toNetworkError,
-  type ProviderArgs,
-} from './shared'
+import { MAX_OUTPUT_TOKENS, aiEffort } from '../defaults'
+import { mergeConsecutive, normalizeUsage, type ProviderArgs } from './shared'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
 
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages'
-const ANTHROPIC_VERSION = '2023-06-01'
+/**
+ * Models that accept the server-side refusal fallback (`fallbacks:
+ * "default"`). The admin picks the model as free text, so the parameter
+ * is only sent when the id is one we know supports it — sending it to an
+ * older model would turn every reply into a 400.
+ */
+const FALLBACK_CAPABLE_MODELS = new Set([
+  'claude-opus-5-5',
+  'claude-opus-5',
+  'claude-sonnet-5-5',
+  'claude-fable-5-2',
+  'claude-fable-5-1',
+])
 
-interface AnthropicResponse {
-  content?: { type?: string; text?: string }[]
-  usage?: { input_tokens?: number; output_tokens?: number }
+const FALLBACK_BETA = 'server-side-fallback-2026-07-01'
+
+export function supportsRefusalFallback(model: string): boolean {
+  return FALLBACK_CAPABLE_MODELS.has(model.trim())
 }
 
 /**
@@ -26,7 +33,7 @@ interface AnthropicResponse {
  * so the transcript always starts on the customer. Guarantees a valid,
  * non-empty payload.
  */
-function normalizeForAnthropic(messages: ChatMessage[]): ChatMessage[] {
+export function normalizeForAnthropic(messages: ChatMessage[]): ChatMessage[] {
   const merged = mergeConsecutive(messages)
   while (merged.length > 0 && merged[0].role === 'assistant') {
     merged.shift()
@@ -38,41 +45,75 @@ function normalizeForAnthropic(messages: ChatMessage[]): ChatMessage[] {
 }
 
 /**
- * Call Anthropic's Messages endpoint with the caller's own key.
- * Returns the raw assistant text + token usage (handoff parsing happens
- * in `generateReply`).
+ * Build the request body. Exported for tests.
+ *
+ * - The system prompt is sent as a cacheable block, and top-level
+ *   `cache_control` caches the conversation prefix too, so each turn of
+ *   a long chat only pays full price for the newest messages.
+ * - `effort` is sent only when `AI_EFFORT` is set (older models reject it).
+ * - `fallbacks` is sent only for models known to support it.
+ */
+export function buildAnthropicRequest(
+  args: Pick<ProviderArgs, 'model' | 'systemPrompt' | 'messages'>,
+): Anthropic.Beta.MessageCreateParamsNonStreaming {
+  const { model, systemPrompt, messages } = args
+  const effort = aiEffort()
+  const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
+    model,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    cache_control: { type: 'ephemeral' },
+    system: [
+      { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
+    ],
+    messages: normalizeForAnthropic(messages),
+  }
+  if (effort) body.output_config = { effort }
+  if (supportsRefusalFallback(model)) {
+    body.betas = [FALLBACK_BETA]
+    body.fallbacks = 'default'
+  }
+  return body
+}
+
+/**
+ * Call Anthropic's Messages API with the account's own key through the
+ * official SDK. Returns the raw assistant text + token usage (handoff
+ * parsing happens in `generateReply`). A safety refusal comes back as
+ * `refused: true` so the caller hands the thread to a human instead of
+ * sending an empty reply.
  */
 export async function generateAnthropic(args: ProviderArgs): Promise<ProviderResult> {
-  const { apiKey, model, systemPrompt, messages, timeoutMs } = args
+  const { apiKey, timeoutMs } = args
 
-  let res: Response
+  const client = new Anthropic({
+    apiKey,
+    timeout: timeoutMs,
+    // No SDK retries: the reply runs inside the webhook's `after()`
+    // budget, and a retried timeout would overrun it. A failed call
+    // already falls back to a human.
+    maxRetries: 0,
+    // Resolve fetch at call time so tests can stub the global.
+    fetch: (input, init) => globalThis.fetch(input, init),
+  })
+
+  let response: Anthropic.Beta.BetaMessage
   try {
-    res = await fetch(ANTHROPIC_URL, {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': ANTHROPIC_VERSION,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        system: systemPrompt,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        messages: normalizeForAnthropic(messages),
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    })
+    response = await client.beta.messages.create(buildAnthropicRequest(args))
   } catch (err) {
-    throw toNetworkError(err)
+    throw toAiError(err)
   }
 
-  if (!res.ok) {
-    throw await providerHttpError('Anthropic', res)
+  const usage = normalizeUsage({
+    prompt: response.usage?.input_tokens,
+    completion: response.usage?.output_tokens,
+  })
+
+  if (response.stop_reason === 'refusal') {
+    return { text: '', usage, refused: true }
   }
 
-  const data = (await res.json().catch(() => null)) as AnthropicResponse | null
-  const text = data?.content
-    ?.filter((b) => b.type === 'text' && typeof b.text === 'string')
+  const text = response.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
     .map((b) => b.text)
     .join('')
     .trim()
@@ -81,10 +122,57 @@ export async function generateAnthropic(args: ProviderArgs): Promise<ProviderRes
       code: 'empty_response',
     })
   }
-  // Anthropic reports input/output but no total — normalizeUsage sums.
-  const usage = normalizeUsage({
-    prompt: data?.usage?.input_tokens,
-    completion: data?.usage?.output_tokens,
-  })
   return { text, usage }
+}
+
+/** Map SDK errors (most specific first) onto our typed `AiError`. */
+export function toAiError(err: unknown): AiError {
+  if (err instanceof AiError) return err
+  if (err instanceof Anthropic.APIConnectionTimeoutError) {
+    return new AiError(t('ai.timeout'), { code: 'timeout', status: 504 })
+  }
+  if (err instanceof Anthropic.APIConnectionError) {
+    return new AiError(t('ai.unreachable', { message: err.message }), {
+      code: 'network_error',
+      status: 502,
+    })
+  }
+  if (
+    err instanceof Anthropic.AuthenticationError ||
+    err instanceof Anthropic.PermissionDeniedError
+  ) {
+    return withDetail(t('ai.invalidKey', { provider: 'Anthropic' }), err, {
+      code: 'invalid_key',
+      status: 401,
+    })
+  }
+  if (err instanceof Anthropic.RateLimitError) {
+    return withDetail(t('ai.rateLimited', { provider: 'Anthropic' }), err, {
+      code: 'rate_limited',
+      status: 502,
+    })
+  }
+  if (err instanceof Anthropic.APIError) {
+    return withDetail(
+      t('ai.apiError', { provider: 'Anthropic', status: String(err.status ?? '') }),
+      err,
+      { code: 'provider_error', status: 502 },
+    )
+  }
+  const msg = err instanceof Error ? err.message : String(err)
+  return new AiError(t('ai.unreachable', { message: msg }), {
+    code: 'network_error',
+    status: 502,
+  })
+}
+
+function withDetail(
+  base: string,
+  err: InstanceType<typeof Anthropic.APIError>,
+  opts: { code: string; status: number },
+): AiError {
+  const body = err.error as { error?: { message?: unknown } } | undefined
+  const detail =
+    typeof body?.error?.message === 'string' ? body.error.message : ''
+  return new AiError(detail ? `${base}: ${detail}` : base, opts)
 }

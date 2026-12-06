@@ -130,10 +130,18 @@ describe('generateReply — OpenAI', () => {
 })
 
 describe('generateReply — Anthropic', () => {
-  it('calls the messages endpoint with the version header and parses text blocks', async () => {
+  function anthropicOk(json: unknown): Response {
+    return new Response(JSON.stringify(json), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  it('calls the messages endpoint through the SDK and parses text blocks', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      okResponse({
+      anthropicOk({
         content: [{ type: 'text', text: 'Hi there!' }],
+        stop_reason: 'end_turn',
         usage: { input_tokens: 30, output_tokens: 6 },
       }),
     )
@@ -151,17 +159,22 @@ describe('generateReply — Anthropic', () => {
       handoff: false,
       usage: { promptTokens: 30, completionTokens: 6, totalTokens: 36 },
     })
-    const [url, opts] = fetchMock.mock.calls[0]
-    expect(url).toContain('api.anthropic.com')
-    expect(opts.headers['x-api-key']).toBe('sk-ant-x')
-    expect(opts.headers['anthropic-version']).toBeTruthy()
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(String(url)).toContain('api.anthropic.com/v1/messages')
+    const headers = new Headers(init.headers)
+    // SDK 1.x sends the API key as a bearer token.
+    expect(headers.get('authorization')).toBe('Bearer sk-ant-x')
+    expect(headers.get('anthropic-version')).toBeTruthy()
   })
 
   it('detects handoff in the model output', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
-        okResponse({ content: [{ type: 'text', text: '[[HANDOFF]]' }] }),
+        anthropicOk({
+          content: [{ type: 'text', text: '[[HANDOFF]]' }],
+          stop_reason: 'end_turn',
+        }),
       ),
     )
     const res = await generateReply({
@@ -173,10 +186,33 @@ describe('generateReply — Anthropic', () => {
     expect(res.text).toBe('')
   })
 
+  it('treats a safety refusal as a handoff with no text', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        anthropicOk({
+          content: [],
+          stop_reason: 'refusal',
+          usage: { input_tokens: 10, output_tokens: 0 },
+        }),
+      ),
+    )
+    const res = await generateReply({
+      config: config({ provider: 'anthropic' }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+    expect(res).toEqual({
+      text: '',
+      handoff: true,
+      usage: { promptTokens: 10, completionTokens: 0, totalTokens: 10 },
+    })
+  })
+
   it('drops a leading assistant turn so the payload starts on the customer', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(okResponse({ content: [{ type: 'text', text: 'ok' }] }))
+    const fetchMock = vi.fn().mockResolvedValue(
+      anthropicOk({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' }),
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     await generateReply({
@@ -191,6 +227,28 @@ describe('generateReply — Anthropic', () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body)
     expect(body.messages[0].role).toBe('user')
     expect(body.messages).toHaveLength(1)
+  })
+
+  it('maps a 401 to an invalid_key AiError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: 'error',
+            error: { type: 'authentication_error', message: 'invalid x-api-key' },
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    )
+    await expect(
+      generateReply({
+        config: config({ provider: 'anthropic' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_key', status: 401 })
   })
 })
 

@@ -35,7 +35,7 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
     baseUrl: config.baseUrl,
   }
 
-  let result: { text: string; usage: AiUsage | null }
+  let result: { text: string; usage: AiUsage | null; refused?: boolean }
   switch (config.provider) {
     case 'openai':
       result = await generateOpenAi(providerArgs)
@@ -52,6 +52,9 @@ export async function generateReply(args: GenerateArgs): Promise<GenerateResult>
         status: 400,
       })
   }
+
+  // A refusal is never sent to the customer as-is: hand off to a human.
+  if (result.refused) return { text: '', handoff: true, usage: result.usage }
 
   return parseGeneration(result.text, result.usage)
 }
