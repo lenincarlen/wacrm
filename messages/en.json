@@ -23,6 +23,7 @@
     "inbox": "Inbox",
     "notifications": "Notifications",
     "contacts": "Contacts",
+    "registros": "Records",
     "pipelines": "Pipelines",
     "broadcasts": "Broadcasts",
     "automations": "Automations",
@@ -538,7 +539,10 @@
       "tookOver": "You’ve taken over this chat.",
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
-      "networkError": "Couldn’t reach the server."
+      "networkError": "Couldn’t reach the server.",
+      "pause": "Pause bot",
+      "pausedToast": "Bot paused. It comes back by itself when the pause ends.",
+      "pausedUntil": "Bot paused until {time}"
     }
   },
   "Contacts": {
@@ -1999,6 +2003,7 @@
       "appearance": "Appearance",
       "whatsapp": "WhatsApp",
       "channels": "Messenger & Instagram",
+      "assistant": "Assistant",
       "templates": "Templates",
       "quick-replies": "Quick replies",
       "fields": "Fields & tags",
@@ -2344,6 +2349,42 @@
         "connectSelected": "Connect",
         "connectedCount": "{count, plural, one {# account connected.} other {# accounts connected.}}",
         "notSubscribed": "Meta didn't subscribe a page to the webhook. Connect it again."
+      }
+    },
+    "assistant": {
+      "title": "Assistant",
+      "description": "Business details and rules used by the virtual assistant. Everything specific to your business is configured here, not in code.",
+      "businessTitle": "Business details",
+      "businessDesc": "The assistant uses them to answer about hours and location, and in the privacy notice of the first message.",
+      "rulesTitle": "Rules",
+      "rulesDesc": "How long the bot pauses after a staff reply, and which words opt a customer out of promotions.",
+      "followupTitle": "Follow-up",
+      "followupDesc": "A single message to customers who left an enquiry unfinished, within Meta's 24-hour window.",
+      "save": "Save",
+      "saved": "Assistant settings saved.",
+      "fields": {
+        "business_name": "Business name",
+        "timezone": "Time zone (e.g. Europe/Madrid)",
+        "address": "Address",
+        "opening_hours": "Opening hours",
+        "privacy_policy_url": "Privacy policy link",
+        "privacy_version": "Privacy text version",
+        "human_pause_hours": "Bot pause after a staff reply (hours)",
+        "optout_keywords": "Opt-out words (comma-separated)",
+        "followup_enabled": "Follow up on unfinished enquiries",
+        "followup_min_hours": "From (hours without reply)",
+        "followup_max_hours": "Until (hours without reply)",
+        "followup_start_hour": "Send from (hour)",
+        "followup_end_hour": "Send until (hour)"
+      },
+      "errors": {
+        "timezone": "Invalid time zone. Use a name like Europe/Madrid.",
+        "url": "The link must start with https://",
+        "pauseHours": "Pause hours must be a whole number between 1 and 168.",
+        "keywords": "Enter at least one opt-out word.",
+        "followupHours": "The follow-up hour range must go from lower to higher, between 1 and 23.",
+        "followupWindow": "The follow-up time window is not valid.",
+        "save": "Couldn't save. Please try again."
       }
     }
   },
@@ -3076,5 +3117,131 @@
     "whatsapp": "WhatsApp",
     "messenger": "Messenger",
     "instagram": "Instagram"
+  },
+  "Registros": {
+    "title": "Records",
+    "description": "The assistant's requests, conversations, rates of the day, customers, consents and errors.",
+    "tabs": {
+      "requests": "Requests",
+      "conversations": "Conversations",
+      "rates": "Rates",
+      "customers": "Customers",
+      "consents": "Consents",
+      "errors": "Errors"
+    },
+    "modes": {
+      "bot": "Bot",
+      "human": "Human (temporary)",
+      "human_fixed": "Human (fixed)"
+    },
+    "consent": {
+      "pending": "Pending",
+      "yes": "Accepts promotions",
+      "no": "Declines promotions"
+    },
+    "requests": {
+      "loadError": "Couldn't load requests.",
+      "updateError": "Couldn't move the request.",
+      "filterService": "Filter by service",
+      "allServices": "All services",
+      "count": "{count, plural, one {# open} other {# open}}",
+      "empty": "No requests yet. The assistant creates them when a customer needs an advisor.",
+      "status": {
+        "pending_agent": "Waiting for staff",
+        "in_progress": "In progress",
+        "pending_customer": "Waiting for customer",
+        "done": "Done"
+      },
+      "priority": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "unknownContact": "Unnamed customer",
+      "call": "Wants a call",
+      "openChat": "Open chat",
+      "moveTo": "Move to"
+    },
+    "rates": {
+      "loadError": "Couldn't load rates.",
+      "intro": "The assistant only quotes a transfer or currency rate if it was updated today ({today}). Type the rate from the board and press \"Today's rate\".",
+      "empty": "No rates yet. Add the first one below.",
+      "kinds": {
+        "transfer": "Money transfers",
+        "currency": "Currencies",
+        "info": "Information"
+      },
+      "status": {
+        "today": "Today",
+        "stale": "Not updated",
+        "info": "Never expires",
+        "inactive": "Disabled"
+      },
+      "active": "Active",
+      "concept": "Country, currency or item",
+      "currency": "Currency",
+      "rate": "Rate (1 € =)",
+      "threshold": "Threshold €",
+      "special": "Rate above threshold",
+      "condition": "Condition",
+      "infoText": "Text",
+      "saveToday": "Today's rate",
+      "save": "Save",
+      "saved": "Saved.",
+      "savedToday": "Today's rate saved.",
+      "created": "Row added.",
+      "delete": "Delete",
+      "newTitle": "New row",
+      "kind": "Type",
+      "add": "Add",
+      "errors": {
+        "concept": "Enter the country, currency or item.",
+        "number": "Check the numbers: use a decimal comma or point, e.g. 29.90.",
+        "pair": "Threshold and special rate go together: fill both or neither.",
+        "rateRequired": "Enter the rate.",
+        "duplicate": "A row with that name already exists.",
+        "save": "Couldn't save. Please try again."
+      }
+    },
+    "conversations": {
+      "loadError": "Couldn't load conversations.",
+      "updateError": "Couldn't change the mode.",
+      "filterMode": "Filter by mode",
+      "allModes": "All modes",
+      "empty": "No open conversations.",
+      "unknownContact": "Unnamed customer",
+      "pausedUntil": "Human until {time}",
+      "changeMode": "Change mode"
+    },
+    "customers": {
+      "loadError": "Couldn't load customers.",
+      "search": "Search by name, phone or @username",
+      "filterConsent": "Filter by consent",
+      "allConsents": "All",
+      "empty": "No customers match these filters."
+    },
+    "consents": {
+      "loadError": "Couldn't load consents.",
+      "empty": "No consents recorded yet.",
+      "actions": {
+        "opt_in": "Opted in to promotions",
+        "opt_out": "Opted out of promotions",
+        "answer": "{value, select, yes {Answered yes} other {Answered no}}"
+      },
+      "version": "Text version: {version}"
+    },
+    "errors": {
+      "loadError": "Couldn't load errors.",
+      "updateError": "Couldn't mark as reviewed.",
+      "onlyOpen": "Open only",
+      "empty": "No errors recorded.",
+      "emptyOpen": "No open errors.",
+      "status": {
+        "open": "Open",
+        "reviewed": "Reviewed"
+      },
+      "openChat": "Open chat",
+      "markReviewed": "Mark reviewed"
+    }
   }
 }

@@ -44,6 +44,7 @@ import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
 import { conversationChannel, type MetaSocialChannel } from '@/lib/channels/types';
+import { pauseBotAfterAgentReply } from '@/lib/assistant/pause';
 import {
   buildMetaMessages,
   loadSendConnection,
@@ -613,6 +614,11 @@ async function persistSentMessage(
       updated_at: new Date().toISOString(),
     })
     .eq('id', conversationId);
+
+  // A person answered from the CRM: the bot steps back for a while.
+  if (senderId) {
+    await pauseBotAfterAgentReply(db, accountId, conversationId);
+  }
 
   if (!contactId) {
     return { messageId: messageRecord.id, whatsappMessageId: providerMessageId };

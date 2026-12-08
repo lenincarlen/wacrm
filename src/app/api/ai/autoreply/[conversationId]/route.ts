@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { botModePatch } from '@/lib/assistant/bot-mode'
+import { loadHumanPauseHours } from '@/lib/assistant/pause'
+import { BOT_MODES, type BotMode } from '@/lib/assistant/types'
 
 const t = getT('Api')
 
@@ -13,7 +16,9 @@ type Params = { params: Promise<{ conversationId: string }> }
  * Toggle the AI auto-reply bot for one conversation from the inbox — the
  * "Take over" / "Resume AI" banner.
  *
- * Body: { paused: boolean, assign_to_me?: boolean }
+ * Body: { mode: 'bot' | 'human' | 'human_fixed', assign_to_me?: boolean }
+ *   or the older { paused: boolean } (true = human_fixed, false = bot).
+ *   - human: pause the bot for the account's human_pause_hours.
  *   - paused: true  → pause the bot here (a human is taking over). When
  *                     `assign_to_me` is set, also assign the thread to the
  *                     caller (the usual "Take over" flow). Assignment
@@ -38,13 +43,23 @@ export async function POST(request: Request, { params }: Params) {
 
     const { conversationId } = await params
     const body = await request.json().catch(() => null)
-    if (!body || typeof body.paused !== 'boolean') {
+    // `mode` (bot | human | human_fixed) is the assistant's three-way
+    // switch; the older boolean `paused` maps onto it.
+    const mode: BotMode | null =
+      body && (BOT_MODES as readonly string[]).includes(body.mode)
+        ? (body.mode as BotMode)
+        : body && typeof body.paused === 'boolean'
+          ? body.paused
+            ? 'human_fixed'
+            : 'bot'
+          : null
+    if (!mode) {
       return NextResponse.json(
         { error: t('ai.pausedRequired') },
         { status: 400 },
       )
     }
-    const paused = body.paused as boolean
+    const paused = mode !== 'bot'
     const assignToMe = body.assign_to_me === true
 
     // Confirm the conversation is in the caller's account before writing.
@@ -65,7 +80,8 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ error: t('common.conversationNotFound') }, { status: 404 })
     }
 
-    const update: Record<string, unknown> = { ai_autoreply_disabled: paused }
+    const pauseHours = mode === 'human' ? await loadHumanPauseHours(supabase, accountId) : 0
+    const update: Record<string, unknown> = { ...botModePatch(mode, pauseHours) }
 
     if (paused) {
       if (assignToMe) update.assigned_agent_id = userId
@@ -99,7 +115,7 @@ export async function POST(request: Request, { params }: Params) {
       )
     }
 
-    return NextResponse.json({ success: true, paused })
+    return NextResponse.json({ success: true, paused, mode, bot_paused_until: update.bot_paused_until })
   } catch (err) {
     return toErrorResponse(err)
   }

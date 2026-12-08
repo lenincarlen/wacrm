@@ -664,3 +664,29 @@ describe('sendMessageToConversation — Messenger / Instagram', () => {
     }
   });
 });
+
+describe('sendMessageToConversation — bot pause after a staff reply', () => {
+  it('pauses the bot for the default 12 h when a person sends', async () => {
+    const captured: CapturedWrites = {};
+    const before = Date.now();
+    await sendMessageToConversation(sendPathDb([], captured), 'acct-1', {
+      conversationId: 'cv-1',
+      messageType: 'text',
+      contentText: 'Hola, te atiendo yo',
+      senderId: 'agent-1',
+    });
+    const until = Date.parse(String(captured.conversation?.bot_paused_until));
+    expect(until - before).toBeGreaterThanOrEqual(12 * 3_600_000 - 1000);
+    expect(until - before).toBeLessThanOrEqual(12 * 3_600_000 + 5000);
+  });
+
+  it('does not pause for API / automated sends without a sender', async () => {
+    const captured: CapturedWrites = {};
+    await sendMessageToConversation(sendPathDb([], captured), 'acct-1', {
+      conversationId: 'cv-1',
+      messageType: 'text',
+      contentText: 'Hola',
+    });
+    expect(captured.conversation).not.toHaveProperty('bot_paused_until');
+  });
+});

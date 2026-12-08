@@ -212,6 +212,21 @@ describe('dispatchInboundToAiReply — Messenger / Instagram', () => {
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
+  it('stays quiet while a person paused the bot (temporary human mode)', async () => {
+    h.engineSendText.mockClear()
+    h.state.conv = { ...h.state.conv, bot_paused_until: new Date(Date.now() + 3_600_000).toISOString() }
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('answers again once the pause is over', async () => {
+    h.engineSendText.mockClear()
+    h.state.conv = { ...h.state.conv, bot_paused_until: new Date(Date.now() - 1000).toISOString() }
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
   it('claims a slot and sends on the happy path', async () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.state.rpcCalls).toEqual([

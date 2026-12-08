@@ -23,6 +23,7 @@
     "inbox": "Caixa de entrada",
     "notifications": "Notificações",
     "contacts": "Contatos",
+    "registros": "Registros",
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
     "automations": "Automações",
@@ -538,7 +539,10 @@
       "tookOver": "Você assumiu esta conversa.",
       "resumed": "IA retomada.",
       "updateError": "Não foi possível atualizar o assistente de IA.",
-      "networkError": "Não foi possível conectar ao servidor."
+      "networkError": "Não foi possível conectar ao servidor.",
+      "pause": "Pausar bot",
+      "pausedToast": "Bot pausado. Ele volta sozinho quando a pausa terminar.",
+      "pausedUntil": "Bot pausado até {time}"
     }
   },
   "Contacts": {
@@ -1999,6 +2003,7 @@
       "appearance": "Aparência",
       "whatsapp": "WhatsApp",
       "channels": "Messenger e Instagram",
+      "assistant": "Assistente",
       "templates": "Modelos",
       "quick-replies": "Respostas rápidas",
       "fields": "Campos e tags",
@@ -2344,6 +2349,42 @@
         "connectSelected": "Conectar",
         "connectedCount": "{count, plural, one {# conta conectada.} other {# contas conectadas.}}",
         "notSubscribed": "A Meta não inscreveu alguma página no webhook. Conecte-a novamente."
+      }
+    },
+    "assistant": {
+      "title": "Assistente",
+      "description": "Dados do negócio e regras usadas pelo assistente virtual. Tudo o que é próprio do seu negócio é configurado aqui, não no código.",
+      "businessTitle": "Dados do negócio",
+      "businessDesc": "O assistente os usa para responder sobre horários e localização, e no aviso de privacidade da primeira mensagem.",
+      "rulesTitle": "Regras",
+      "rulesDesc": "Quanto tempo o bot pausa quando um funcionário responde e quais palavras cancelam as promoções.",
+      "followupTitle": "Acompanhamento",
+      "followupDesc": "Uma única mensagem a quem deixou uma consulta pela metade, dentro da janela de 24 horas da Meta.",
+      "save": "Salvar",
+      "saved": "Configuração do assistente salva.",
+      "fields": {
+        "business_name": "Nome do negócio",
+        "timezone": "Fuso horário (ex.: Europe/Madrid)",
+        "address": "Endereço",
+        "opening_hours": "Horário",
+        "privacy_policy_url": "Link da política de privacidade",
+        "privacy_version": "Versão do texto de privacidade",
+        "human_pause_hours": "Pausa do bot após resposta de um funcionário (horas)",
+        "optout_keywords": "Palavras de cancelamento (separadas por vírgulas)",
+        "followup_enabled": "Enviar acompanhamento de consultas não concluídas",
+        "followup_min_hours": "De (horas sem resposta)",
+        "followup_max_hours": "Até (horas sem resposta)",
+        "followup_start_hour": "Enviar a partir das (hora)",
+        "followup_end_hour": "Enviar até as (hora)"
+      },
+      "errors": {
+        "timezone": "Fuso horário inválido. Use um nome como Europe/Madrid.",
+        "url": "O link deve começar com https://",
+        "pauseHours": "As horas de pausa devem ser um número inteiro entre 1 e 168.",
+        "keywords": "Escreva pelo menos uma palavra de cancelamento.",
+        "followupHours": "O intervalo de horas do acompanhamento deve ir do menor ao maior, entre 1 e 23.",
+        "followupWindow": "A janela de horário do acompanhamento não é válida.",
+        "save": "Não foi possível salvar. Tente novamente."
       }
     }
   },
@@ -3076,5 +3117,131 @@
     "whatsapp": "WhatsApp",
     "messenger": "Messenger",
     "instagram": "Instagram"
+  },
+  "Registros": {
+    "title": "Registros",
+    "description": "Solicitações, conversas, taxas do dia, clientes, consentimentos e erros do assistente.",
+    "tabs": {
+      "requests": "Solicitações",
+      "conversations": "Conversas",
+      "rates": "Taxas",
+      "customers": "Clientes",
+      "consents": "Consentimentos",
+      "errors": "Erros"
+    },
+    "modes": {
+      "bot": "Bot",
+      "human": "Humano (temporário)",
+      "human_fixed": "Humano fixo"
+    },
+    "consent": {
+      "pending": "Pendente",
+      "yes": "Aceita promoções",
+      "no": "Não aceita promoções"
+    },
+    "requests": {
+      "loadError": "Não foi possível carregar as solicitações.",
+      "updateError": "Não foi possível mover a solicitação.",
+      "filterService": "Filtrar por serviço",
+      "allServices": "Todos os serviços",
+      "count": "{count, plural, one {# aberta} other {# abertas}}",
+      "empty": "Ainda não há solicitações. O assistente as cria quando um cliente precisa de um atendente.",
+      "status": {
+        "pending_agent": "Aguardando funcionário",
+        "in_progress": "Em atendimento",
+        "pending_customer": "Aguardando cliente",
+        "done": "Finalizado"
+      },
+      "priority": {
+        "high": "Alta",
+        "medium": "Média",
+        "low": "Baixa"
+      },
+      "unknownContact": "Cliente sem nome",
+      "call": "Quer ligação",
+      "openChat": "Abrir chat",
+      "moveTo": "Mover para"
+    },
+    "rates": {
+      "loadError": "Não foi possível carregar as taxas.",
+      "intro": "O assistente só informa uma taxa de envio ou de câmbio se ela foi atualizada hoje ({today}). Digite a taxa do quadro e clique em \"Taxa de hoje\".",
+      "empty": "Ainda não há taxas. Adicione a primeira abaixo.",
+      "kinds": {
+        "transfer": "Envios de dinheiro",
+        "currency": "Câmbio",
+        "info": "Informação"
+      },
+      "status": {
+        "today": "Hoje",
+        "stale": "Desatualizada",
+        "info": "Não expira",
+        "inactive": "Desativada"
+      },
+      "active": "Ativa",
+      "concept": "País, moeda ou item",
+      "currency": "Moeda",
+      "rate": "Taxa (1 € =)",
+      "threshold": "Limite €",
+      "special": "Taxa acima do limite",
+      "condition": "Condição",
+      "infoText": "Texto",
+      "saveToday": "Taxa de hoje",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "savedToday": "Taxa de hoje salva.",
+      "created": "Linha adicionada.",
+      "delete": "Excluir",
+      "newTitle": "Nova linha",
+      "kind": "Tipo",
+      "add": "Adicionar",
+      "errors": {
+        "concept": "Digite o país, a moeda ou o item.",
+        "number": "Verifique os números: use vírgula ou ponto decimal, por exemplo 29,90.",
+        "pair": "O limite e a taxa especial vão juntos: preencha os dois ou nenhum.",
+        "rateRequired": "Digite a taxa.",
+        "duplicate": "Já existe uma linha com esse nome.",
+        "save": "Não foi possível salvar. Tente novamente."
+      }
+    },
+    "conversations": {
+      "loadError": "Não foi possível carregar as conversas.",
+      "updateError": "Não foi possível mudar o modo.",
+      "filterMode": "Filtrar por modo",
+      "allModes": "Todos os modos",
+      "empty": "Não há conversas abertas.",
+      "unknownContact": "Cliente sem nome",
+      "pausedUntil": "Humano até {time}",
+      "changeMode": "Mudar modo"
+    },
+    "customers": {
+      "loadError": "Não foi possível carregar os clientes.",
+      "search": "Buscar por nome, telefone ou @usuário",
+      "filterConsent": "Filtrar por consentimento",
+      "allConsents": "Todos",
+      "empty": "Nenhum cliente com esses filtros."
+    },
+    "consents": {
+      "loadError": "Não foi possível carregar os consentimentos.",
+      "empty": "Ainda não há consentimentos registrados.",
+      "actions": {
+        "opt_in": "Aceitou promoções",
+        "opt_out": "Cancelou promoções",
+        "answer": "{value, select, yes {Respondeu sim} other {Respondeu não}}"
+      },
+      "version": "Versão do texto: {version}"
+    },
+    "errors": {
+      "loadError": "Não foi possível carregar os erros.",
+      "updateError": "Não foi possível marcar como revisado.",
+      "onlyOpen": "Só abertos",
+      "empty": "Não há erros registrados.",
+      "emptyOpen": "Não há erros abertos.",
+      "status": {
+        "open": "Aberto",
+        "reviewed": "Revisado"
+      },
+      "openChat": "Abrir chat",
+      "markReviewed": "Marcar revisado"
+    }
   }
 }

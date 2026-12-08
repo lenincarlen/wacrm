@@ -23,6 +23,7 @@
     "inbox": "인박스",
     "notifications": "알림",
     "contacts": "연락처",
+    "registros": "기록",
     "pipelines": "파이프라인",
     "broadcasts": "브로드캐스트",
     "automations": "자동화",
@@ -538,7 +539,10 @@
       "tookOver": "이 대화를 직접 처리하기 시작했습니다.",
       "resumed": "AI가 재개되었습니다.",
       "updateError": "AI 어시스턴트를 업데이트하지 못했습니다.",
-      "networkError": "서버에 연결할 수 없습니다."
+      "networkError": "서버에 연결할 수 없습니다.",
+      "pause": "봇 일시 중지",
+      "pausedToast": "봇이 일시 중지되었습니다. 일시 중지가 끝나면 자동으로 다시 시작됩니다.",
+      "pausedUntil": "{time}까지 봇 일시 중지"
     }
   },
   "Contacts": {
@@ -1999,6 +2003,7 @@
       "appearance": "화면 설정",
       "whatsapp": "WhatsApp",
       "channels": "Messenger 및 Instagram",
+      "assistant": "어시스턴트",
       "templates": "템플릿",
       "quick-replies": "빠른 답장",
       "fields": "필드 & 태그",
@@ -2344,6 +2349,42 @@
         "connectSelected": "연결",
         "connectedCount": "{count, plural, other {#개 계정이 연결되었습니다.}}",
         "notSubscribed": "Meta가 일부 페이지를 웹훅에 구독하지 않았습니다. 다시 연결하세요."
+      }
+    },
+    "assistant": {
+      "title": "어시스턴트",
+      "description": "가상 어시스턴트가 사용하는 비즈니스 정보와 규칙입니다. 비즈니스별 내용은 코드가 아니라 여기에서 설정합니다.",
+      "businessTitle": "비즈니스 정보",
+      "businessDesc": "어시스턴트가 영업시간·위치 안내와 첫 메시지의 개인정보 고지에 사용합니다.",
+      "rulesTitle": "규칙",
+      "rulesDesc": "직원이 답장한 뒤 봇이 쉬는 시간과 프로모션 수신 거부 단어입니다.",
+      "followupTitle": "후속 메시지",
+      "followupDesc": "Meta의 24시간 창 안에서, 문의를 끝내지 않은 고객에게 한 번만 메시지를 보냅니다.",
+      "save": "저장",
+      "saved": "어시스턴트 설정이 저장되었습니다.",
+      "fields": {
+        "business_name": "비즈니스 이름",
+        "timezone": "시간대 (예: Europe/Madrid)",
+        "address": "주소",
+        "opening_hours": "영업시간",
+        "privacy_policy_url": "개인정보 처리방침 링크",
+        "privacy_version": "개인정보 문구 버전",
+        "human_pause_hours": "직원 답장 후 봇 일시 중지 시간(시간)",
+        "optout_keywords": "수신 거부 단어(쉼표로 구분)",
+        "followup_enabled": "끝나지 않은 문의에 후속 메시지 보내기",
+        "followup_min_hours": "시작(답장 없는 시간)",
+        "followup_max_hours": "종료(답장 없는 시간)",
+        "followup_start_hour": "발송 시작 시각",
+        "followup_end_hour": "발송 종료 시각"
+      },
+      "errors": {
+        "timezone": "유효하지 않은 시간대입니다. Europe/Madrid 같은 이름을 사용하세요.",
+        "url": "링크는 https://로 시작해야 합니다.",
+        "pauseHours": "일시 중지 시간은 1~168 사이의 정수여야 합니다.",
+        "keywords": "수신 거부 단어를 하나 이상 입력하세요.",
+        "followupHours": "후속 메시지 시간 범위는 1~23 사이에서 작은 값부터 큰 값이어야 합니다.",
+        "followupWindow": "후속 메시지 발송 시간대가 올바르지 않습니다.",
+        "save": "저장하지 못했습니다. 다시 시도하세요."
       }
     }
   },
@@ -3076,5 +3117,131 @@
     "whatsapp": "WhatsApp",
     "messenger": "Messenger",
     "instagram": "Instagram"
+  },
+  "Registros": {
+    "title": "기록",
+    "description": "어시스턴트의 요청, 대화, 오늘의 환율, 고객, 동의, 오류입니다.",
+    "tabs": {
+      "requests": "요청",
+      "conversations": "대화",
+      "rates": "환율",
+      "customers": "고객",
+      "consents": "동의",
+      "errors": "오류"
+    },
+    "modes": {
+      "bot": "봇",
+      "human": "상담원(임시)",
+      "human_fixed": "상담원(고정)"
+    },
+    "consent": {
+      "pending": "대기",
+      "yes": "프로모션 수신 동의",
+      "no": "프로모션 수신 거부"
+    },
+    "requests": {
+      "loadError": "요청을 불러오지 못했습니다.",
+      "updateError": "요청을 이동하지 못했습니다.",
+      "filterService": "서비스로 필터",
+      "allServices": "모든 서비스",
+      "count": "{count, plural, other {#건 진행 중}}",
+      "empty": "아직 요청이 없습니다. 고객에게 상담원이 필요하면 어시스턴트가 만듭니다.",
+      "status": {
+        "pending_agent": "직원 대기",
+        "in_progress": "처리 중",
+        "pending_customer": "고객 대기",
+        "done": "완료"
+      },
+      "priority": {
+        "high": "높음",
+        "medium": "보통",
+        "low": "낮음"
+      },
+      "unknownContact": "이름 없는 고객",
+      "call": "전화 희망",
+      "openChat": "채팅 열기",
+      "moveTo": "이동"
+    },
+    "rates": {
+      "loadError": "환율을 불러오지 못했습니다.",
+      "intro": "어시스턴트는 오늘({today}) 업데이트된 송금·환전 환율만 안내합니다. 게시판의 환율을 입력하고 \"오늘 환율\"을 누르세요.",
+      "empty": "아직 환율이 없습니다. 아래에서 첫 행을 추가하세요.",
+      "kinds": {
+        "transfer": "송금",
+        "currency": "환전",
+        "info": "정보"
+      },
+      "status": {
+        "today": "오늘",
+        "stale": "업데이트 안 됨",
+        "info": "만료 없음",
+        "inactive": "비활성"
+      },
+      "active": "활성",
+      "concept": "국가, 통화 또는 항목",
+      "currency": "통화",
+      "rate": "환율 (1 € =)",
+      "threshold": "기준 금액 €",
+      "special": "기준 초과 시 환율",
+      "condition": "조건",
+      "infoText": "내용",
+      "saveToday": "오늘 환율",
+      "save": "저장",
+      "saved": "저장되었습니다.",
+      "savedToday": "오늘 환율이 저장되었습니다.",
+      "created": "행이 추가되었습니다.",
+      "delete": "삭제",
+      "newTitle": "새 행",
+      "kind": "유형",
+      "add": "추가",
+      "errors": {
+        "concept": "국가, 통화 또는 항목을 입력하세요.",
+        "number": "숫자를 확인하세요. 예: 29.90",
+        "pair": "기준 금액과 특별 환율은 함께 입력하거나 둘 다 비워 두세요.",
+        "rateRequired": "환율을 입력하세요.",
+        "duplicate": "같은 이름의 행이 이미 있습니다.",
+        "save": "저장하지 못했습니다. 다시 시도하세요."
+      }
+    },
+    "conversations": {
+      "loadError": "대화를 불러오지 못했습니다.",
+      "updateError": "모드를 변경하지 못했습니다.",
+      "filterMode": "모드로 필터",
+      "allModes": "모든 모드",
+      "empty": "열린 대화가 없습니다.",
+      "unknownContact": "이름 없는 고객",
+      "pausedUntil": "{time}까지 상담원",
+      "changeMode": "모드 변경"
+    },
+    "customers": {
+      "loadError": "고객을 불러오지 못했습니다.",
+      "search": "이름, 전화번호 또는 @사용자명 검색",
+      "filterConsent": "동의로 필터",
+      "allConsents": "전체",
+      "empty": "조건에 맞는 고객이 없습니다."
+    },
+    "consents": {
+      "loadError": "동의 기록을 불러오지 못했습니다.",
+      "empty": "아직 기록된 동의가 없습니다.",
+      "actions": {
+        "opt_in": "프로모션 수신 동의",
+        "opt_out": "프로모션 수신 거부",
+        "answer": "{value, select, yes {예라고 답함} other {아니요라고 답함}}"
+      },
+      "version": "문구 버전: {version}"
+    },
+    "errors": {
+      "loadError": "오류를 불러오지 못했습니다.",
+      "updateError": "검토 완료로 표시하지 못했습니다.",
+      "onlyOpen": "열린 항목만",
+      "empty": "기록된 오류가 없습니다.",
+      "emptyOpen": "열린 오류가 없습니다.",
+      "status": {
+        "open": "열림",
+        "reviewed": "검토됨"
+      },
+      "openChat": "채팅 열기",
+      "markReviewed": "검토 완료"
+    }
   }
 }

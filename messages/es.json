@@ -17,12 +17,13 @@
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste."
   },
   "Sidebar": {
-    "title": "Paisa CRM",
+    "title": "Plantilla de CRM para WhatsApp",
     "primaryNav": "Principal",
     "dashboard": "Panel",
     "inbox": "Bandeja de entrada",
     "notifications": "Notificaciones",
     "contacts": "Contactos",
+    "registros": "Registros",
     "pipelines": "Pipelines",
     "broadcasts": "Difusiones",
     "automations": "Automatizaciones",
@@ -2002,6 +2003,7 @@
       "appearance": "Apariencia",
       "whatsapp": "WhatsApp",
       "channels": "Messenger e Instagram",
+      "assistant": "Asistente",
       "templates": "Plantillas",
       "quick-replies": "Respuestas rápidas",
       "fields": "Campos y etiquetas",
@@ -2347,6 +2349,42 @@
         "connectSelected": "Conectar",
         "connectedCount": "{count, plural, one {# cuenta conectada.} other {# cuentas conectadas.}}",
         "notSubscribed": "Meta no aceptó suscribir alguna página al webhook. Vuelve a conectarla."
+      }
+    },
+    "assistant": {
+      "title": "Asistente",
+      "description": "Datos del negocio y reglas que usa el asistente virtual. Todo lo propio de tu negocio se configura aquí, no en el código.",
+      "businessTitle": "Datos del negocio",
+      "businessDesc": "El asistente los usa para responder sobre horarios y ubicación, y en el aviso de privacidad del primer mensaje.",
+      "rulesTitle": "Reglas",
+      "rulesDesc": "Cuánto tiempo se pausa el bot cuando escribe un empleado y qué palabras dan de baja de las promociones.",
+      "followupTitle": "Seguimiento",
+      "followupDesc": "Un único mensaje a quien dejó una consulta a medias, dentro de la ventana de 24 horas de Meta.",
+      "save": "Guardar",
+      "saved": "Configuración del asistente guardada.",
+      "fields": {
+        "business_name": "Nombre del negocio",
+        "timezone": "Zona horaria (p. ej. Europe/Madrid)",
+        "address": "Dirección",
+        "opening_hours": "Horario",
+        "privacy_policy_url": "Enlace a la política de privacidad",
+        "privacy_version": "Versión del texto de privacidad",
+        "human_pause_hours": "Horas de pausa del bot tras responder un empleado",
+        "optout_keywords": "Palabras de baja (separadas por comas)",
+        "followup_enabled": "Enviar seguimiento a consultas sin terminar",
+        "followup_min_hours": "Desde (horas sin respuesta)",
+        "followup_max_hours": "Hasta (horas sin respuesta)",
+        "followup_start_hour": "Enviar a partir de las (hora)",
+        "followup_end_hour": "Enviar hasta las (hora)"
+      },
+      "errors": {
+        "timezone": "La zona horaria no es válida. Usa un nombre como Europe/Madrid.",
+        "url": "El enlace debe empezar por https://",
+        "pauseHours": "Las horas de pausa deben ser un número entero entre 1 y 168.",
+        "keywords": "Escribe al menos una palabra de baja.",
+        "followupHours": "El rango de horas del seguimiento debe ir de menos a más, entre 1 y 23.",
+        "followupWindow": "La franja horaria del seguimiento no es válida.",
+        "save": "No se pudo guardar. Inténtalo de nuevo."
       }
     }
   },
@@ -3079,5 +3117,131 @@
     "whatsapp": "WhatsApp",
     "messenger": "Messenger",
     "instagram": "Instagram"
+  },
+  "Registros": {
+    "title": "Registros",
+    "description": "Solicitudes, conversaciones, tasas del día, clientes, consentimientos y errores del asistente.",
+    "tabs": {
+      "requests": "Solicitudes",
+      "conversations": "Conversaciones",
+      "rates": "Tasas",
+      "customers": "Clientes",
+      "consents": "Consentimientos",
+      "errors": "Errores"
+    },
+    "modes": {
+      "bot": "Bot",
+      "human": "Humano (temporal)",
+      "human_fixed": "Humano fijo"
+    },
+    "consent": {
+      "pending": "Pendiente",
+      "yes": "Acepta promociones",
+      "no": "No acepta promociones"
+    },
+    "requests": {
+      "loadError": "No se pudieron cargar las solicitudes.",
+      "updateError": "No se pudo mover la solicitud.",
+      "filterService": "Filtrar por servicio",
+      "allServices": "Todos los servicios",
+      "count": "{count, plural, one {# abierta} other {# abiertas}}",
+      "empty": "Todavía no hay solicitudes. El asistente las creará cuando un cliente necesite a un asesor.",
+      "status": {
+        "pending_agent": "Pendiente de empleado",
+        "in_progress": "En atención",
+        "pending_customer": "Pendiente de cliente",
+        "done": "Finalizado"
+      },
+      "priority": {
+        "high": "Alta",
+        "medium": "Media",
+        "low": "Baja"
+      },
+      "unknownContact": "Cliente sin nombre",
+      "call": "Quiere llamada",
+      "openChat": "Abrir chat",
+      "moveTo": "Mover a"
+    },
+    "rates": {
+      "loadError": "No se pudieron cargar las tasas.",
+      "intro": "El asistente solo da una tasa de envío o de divisa si se actualizó hoy ({today}). Escribe la tasa del cartel y pulsa «Tasa de hoy».",
+      "empty": "Todavía no hay tasas. Añade la primera abajo.",
+      "kinds": {
+        "transfer": "Envíos de dinero",
+        "currency": "Divisas",
+        "info": "Información"
+      },
+      "status": {
+        "today": "Hoy",
+        "stale": "Sin actualizar",
+        "info": "No caduca",
+        "inactive": "Desactivada"
+      },
+      "active": "Activa",
+      "concept": "País, divisa o concepto",
+      "currency": "Moneda",
+      "rate": "Tasa (1 € =)",
+      "threshold": "Umbral €",
+      "special": "Tasa si supera el umbral",
+      "condition": "Condición",
+      "infoText": "Texto",
+      "saveToday": "Tasa de hoy",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "savedToday": "Tasa de hoy guardada.",
+      "created": "Fila añadida.",
+      "delete": "Eliminar",
+      "newTitle": "Nueva fila",
+      "kind": "Tipo",
+      "add": "Añadir",
+      "errors": {
+        "concept": "Escribe el país, la divisa o el concepto.",
+        "number": "Revisa los números: usa coma o punto decimal, por ejemplo 29,90.",
+        "pair": "El umbral y la tasa especial van juntos: rellena los dos o ninguno.",
+        "rateRequired": "Escribe la tasa.",
+        "duplicate": "Ya existe una fila con ese concepto.",
+        "save": "No se pudo guardar. Inténtalo de nuevo."
+      }
+    },
+    "conversations": {
+      "loadError": "No se pudieron cargar las conversaciones.",
+      "updateError": "No se pudo cambiar el modo.",
+      "filterMode": "Filtrar por modo",
+      "allModes": "Todos los modos",
+      "empty": "No hay conversaciones abiertas.",
+      "unknownContact": "Cliente sin nombre",
+      "pausedUntil": "Humano hasta las {time}",
+      "changeMode": "Cambiar modo"
+    },
+    "customers": {
+      "loadError": "No se pudieron cargar los clientes.",
+      "search": "Buscar por nombre, teléfono o @usuario",
+      "filterConsent": "Filtrar por consentimiento",
+      "allConsents": "Todos",
+      "empty": "No hay clientes con esos filtros."
+    },
+    "consents": {
+      "loadError": "No se pudieron cargar los consentimientos.",
+      "empty": "Todavía no hay consentimientos registrados.",
+      "actions": {
+        "opt_in": "Alta en promociones",
+        "opt_out": "Baja de promociones",
+        "answer": "{value, select, yes {Respondió sí} other {Respondió no}}"
+      },
+      "version": "Versión del texto: {version}"
+    },
+    "errors": {
+      "loadError": "No se pudieron cargar los errores.",
+      "updateError": "No se pudo marcar como revisado.",
+      "onlyOpen": "Solo abiertos",
+      "empty": "No hay errores registrados.",
+      "emptyOpen": "No hay errores abiertos.",
+      "status": {
+        "open": "Abierto",
+        "reviewed": "Revisado"
+      },
+      "openChat": "Abrir chat",
+      "markReviewed": "Marcar revisado"
+    }
   }
 }

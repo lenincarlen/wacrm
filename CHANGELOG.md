@@ -35,6 +35,16 @@ longer conversations.
 
 ### Added
 
+- **Records** (new sidebar section): requests board by status with
+  service filter, open conversations with their bot mode, rates of the
+  day (mobile-friendly; "Today's rate" stamps the date), customers with
+  promotions consent, consent proof and assistant errors.
+- **Bot / Human / Human (fixed)** per conversation: the inbox banner can
+  pause the bot for a while or take over until resumed, and a staff reply
+  from the CRM pauses the bot automatically for the configured hours
+  (12 by default). The AI auto-reply respects the pause.
+- **Settings → Assistant**: business details, time zone, privacy link
+  and version, bot pause hours, opt-out words and follow-up window.
 - **Assistant data model** for the business bot: rates of the day,
   requests, consent proof, errors and per-account assistant settings
   (business details, bot pause hours, opt-out keywords, follow-up
