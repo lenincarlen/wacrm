@@ -101,18 +101,22 @@ ssh -L 8000:127.0.0.1:8000 usuario@vps     # y abre http://localhost:8000
 
 ## 4. Migraciones de la base de datos
 
-Instala [Supabase CLI](https://supabase.com/docs/guides/cli) en la VPS y,
-desde el repositorio:
+Desde el repositorio, en la VPS:
 
 ```bash
 cd /opt/wacrm
-supabase db push --db-url "postgres://postgres.<POOLER_TENANT_ID>:<POSTGRES_PASSWORD>@127.0.0.1:5432/postgres"
+DRY_RUN=1 bash deploy/apply-migrations.sh   # lista las pendientes
+bash deploy/apply-migrations.sh             # las aplica
 ```
 
-`POOLER_TENANT_ID` y `POSTGRES_PASSWORD` están en
-`/opt/supabase-project/.env`. El comando aplica en orden las migraciones
-de `supabase/migrations/` que falten. Repítelo en cada actualización si
-el `CHANGELOG.md` dice «Migration required».
+El script localiza el contenedor de Postgres de Supabase (también en
+Dokploy), aplica en orden las migraciones de `supabase/migrations/` que
+falten, cada una en su propia transacción, y las anota en
+`supabase_migrations.schema_migrations`. Se para en el primer error. Usa
+la contraseña del propio contenedor, así que no hay que escribirla. Si
+hay más de un Postgres de Supabase en el servidor, indica cuál con
+`DB_CONTAINER=<nombre>`. Repítelo en cada actualización si el
+`CHANGELOG.md` dice «Migration required».
 
 ## 5. Variables de la app
 
@@ -222,7 +226,7 @@ App:
 ```bash
 cd /opt/wacrm
 git pull
-supabase db push --db-url "…"   # solo si el CHANGELOG lo pide
+bash deploy/apply-migrations.sh   # aplica solo las migraciones nuevas
 docker compose up -d --build
 ```
 
