@@ -33,8 +33,33 @@ longer conversations.
 > in progress on conversations, and the `assistant_configs`, `rates`,
 > `assistant_requests`, `consent_events` and `assistant_errors` tables).
 
+> **Migration required:** apply `supabase/migrations/065_assistant_menus.sql`
+> (assistant menus and options, assistant building blocks such as tone,
+> FAQs and rate texts, the last menu sent per conversation, and the
+> `replace_assistant_menus` function used by the import).
+
 ### Added
 
+- **Assistant menus** (Settings → Assistant): a main menu and submenus
+  sent by the system, never by the AI. Options open a submenu, reply
+  with fixed text, hand over to the AI with a topic or to an agent, and
+  can be switched off temporarily. A menu can list the countries or
+  currencies with a rate published today. On WhatsApp menus go out as
+  an interactive list (numbered text above 10 options); on Messenger and
+  Instagram as numbered text with quick replies. A typed number, a
+  tapped row or the exact option text resolves against the last menu
+  sent.
+- **Rate maths in code**: the amount received or the euros to send are
+  calculated with the special rate only above the threshold, formatted
+  the Spanish way (1.234,56), with a warning over the per-transfer
+  limit. Rate quote texts are templates per account.
+- **Assistant building blocks**: on/off switch, name, tone, business
+  rules, FAQs, catalogue link, per-transfer limit, note after a
+  calculation and how many menus in a row before offering an agent.
+- **Import / export** of the whole assistant configuration as JSON
+  (validated before anything is written; menus are replaced in one
+  transaction). `docs/asistente-ejemplo-locutorio.json` is a complete
+  example.
 - **Records** (new sidebar section): requests board by status with
   service filter, open conversations with their bot mode, rates of the
   day (mobile-friendly; "Today's rate" stamps the date), customers with

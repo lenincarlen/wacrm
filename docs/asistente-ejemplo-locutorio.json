@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "assistant": {
+    "business_name": "El Paisa Locutorios",
+    "address": "Av. de Oporto, 108, Carabanchel, 28019 Madrid",
+    "opening_hours": "Lunes a sábado de 10:00 a 22:00 y domingos de 10:00 a 20:00 (hora de España)",
+    "timezone": "Europe/Madrid",
+    "enabled": false,
+    "assistant_name": "Danny",
+    "tone": "Cercano, amable y breve, como una persona real del locutorio. Trato de tú, español natural latinoamericano. Como mucho un emoji y solo si encaja. Nunca uses apelativos como cariño, mi amor, corazón o mi rey.",
+    "extra_rules": "Los envíos de dinero se hacen solo en persona en la tienda: no hay Bizum, transferencia ni enlace de pago.\nNunca digas con qué compañía u operador se envía; si pregunta: \"Trabajamos con diferentes operadores; en tienda te informamos de las opciones y condiciones antes de tu envío.\"\nCambio de divisas: solo compramos dólares estadounidenses, libras esterlinas y francos suizos, en tienda; no vendemos divisas.\nCitas previas: la gestión se autoriza y contrata en persona en la tienda; no pidas pasaporte ni documentos por chat. La cita oficial es gratuita; cobramos la gestión.\nProductos latinos: no vendemos alcohol, productos de belleza ni de farmacia. El catálogo no garantiza existencias: un asesor confirma disponibilidad y precio.\nDocumentos de Honduras: solo documentos expedidos en Honduras, originales en papel, apostillados. Plazo estimado 15 días hábiles, sin garantizarlo.\nNacionalidad española por residencia: nuestro servicio cuesta 100 € en un único pago, más tasas oficiales. Inscripción a los exámenes CCSE o DELE: 20 € más la tasa oficial. Requerimientos: 20 € cada uno.\nVuelos: nunca des precios ni disponibilidad; un asesor prepara el presupuesto. Hay opción de pagarlo financiado con una empresa externa, sin garantía de aprobación. Nunca pidas datos bancarios.\nAudios: \"Solo puedo atender mensajes escritos. ¿Me escribes lo que necesitas?\"",
+    "faq": [
+      {
+        "q": "¿Qué formas de pago aceptáis?",
+        "a": "Aceptamos pago con tarjeta Visa y Mastercard."
+      },
+      {
+        "q": "¿Abrís en festivos?",
+        "a": "Un asesor te confirma el horario de los festivos."
+      }
+    ],
+    "catalog_url": "https://wa.me/c/34667274538",
+    "max_transfer_eur": 2800,
+    "calc_note": "El importe final, con la comisión, te lo confirmamos en tienda.",
+    "menu_repeat_limit": 2,
+    "human_pause_hours": 12,
+    "optout_keywords": [
+      "BAJA",
+      "STOP"
+    ]
+  },
+  "menus": [
+    {
+      "key": "main",
+      "name": "Menú principal",
+      "is_main": true,
+      "intro": "Elige una opción escribiendo el número:",
+      "button_label": "Ver opciones",
+      "options": [
+        {
+          "label": "Envíos de dinero",
+          "action": "submenu",
+          "target": "envios"
+        },
+        {
+          "label": "Cambio de divisas",
+          "action": "submenu",
+          "target": "divisas"
+        },
+        {
+          "label": "Vuelos y financiación",
+          "action": "ai",
+          "topic": "vuelos"
+        },
+        {
+          "label": "Productos latinos",
+          "action": "ai",
+          "topic": "productos_latinos"
+        },
+        {
+          "label": "Citas previas",
+          "action": "submenu",
+          "target": "citas"
+        },
+        {
+          "label": "Documentos y nacionalidad",
+          "action": "submenu",
+          "target": "documentos"
+        },
+        {
+          "label": "Recargas, fotocopias, impresiones y escaneo",
+          "action": "submenu",
+          "target": "servicios"
+        },
+        {
+          "label": "Hablar con un asesor",
+          "action": "human",
+          "reply_text": "¡Claro! Te atenderá un asesor en cuanto esté disponible. Gracias por tu paciencia."
+        }
+      ]
+    },
+    {
+      "key": "envios",
+      "name": "Envíos de dinero",
+      "intro": "¿A qué país quieres enviar? Elige el número:",
+      "button_label": "Ver países",
+      "rate_source": "transfer_rates",
+      "options": [
+        {
+          "label": "Otro país",
+          "action": "ai",
+          "topic": "envio_dinero_otro_pais"
+        }
+      ]
+    },
+    {
+      "key": "divisas",
+      "name": "Cambio de divisas",
+      "intro": "¿Qué moneda quieres cambiar? Elige el número:",
+      "button_label": "Ver monedas",
+      "options": [
+        {
+          "label": "Dólares (USD)",
+          "action": "ai",
+          "topic": "cambio_divisas"
+        },
+        {
+          "label": "Libras esterlinas (GBP)",
+          "action": "ai",
+          "topic": "cambio_divisas"
+        },
+        {
+          "label": "Francos suizos (CHF)",
+          "action": "ai",
+          "topic": "cambio_divisas"
+        },
+        {
+          "label": "Otra moneda",
+          "action": "ai",
+          "topic": "cambio_divisas"
+        }
+      ]
+    },
+    {
+      "key": "citas",
+      "name": "Citas previas",
+      "intro": "¿Qué tipo de cita necesitas? Elige el número:",
+      "button_label": "Ver citas",
+      "options": [
+        {
+          "label": "Extranjería",
+          "action": "ai",
+          "topic": "extranjeria",
+          "description": "Arraigo, renovación, reagrupación..."
+        },
+        {
+          "label": "Policía Nacional",
+          "action": "ai",
+          "topic": "policia",
+          "description": "Huellas, TIE, NIE, regreso..."
+        },
+        {
+          "label": "Ayuntamiento",
+          "action": "ai",
+          "topic": "ayuntamiento",
+          "description": "Empadronamiento, cambio de domicilio, padrón"
+        },
+        {
+          "label": "Consultar una cita ya contratada",
+          "action": "ai",
+          "topic": "tramite_en_curso"
+        }
+      ]
+    },
+    {
+      "key": "documentos",
+      "name": "Documentos y nacionalidad",
+      "intro": "¿Qué necesitas? Elige el número:",
+      "button_label": "Ver opciones",
+      "options": [
+        {
+          "label": "Documentos de Honduras",
+          "action": "submenu",
+          "target": "documentos_hn"
+        },
+        {
+          "label": "Nacionalidad española",
+          "action": "submenu",
+          "target": "nacionalidad"
+        },
+        {
+          "label": "Consultar un trámite en curso",
+          "action": "ai",
+          "topic": "tramite_en_curso"
+        }
+      ]
+    },
+    {
+      "key": "documentos_hn",
+      "name": "Documentos de Honduras",
+      "intro": "¿Qué documento de Honduras necesitas? Elige el número:",
+      "button_label": "Ver documentos",
+      "options": [
+        {
+          "label": "Partida de nacimiento",
+          "action": "ai",
+          "topic": "documentos_honduras"
+        },
+        {
+          "label": "Antecedentes penales",
+          "action": "ai",
+          "topic": "documentos_honduras"
+        },
+        {
+          "label": "Matrimonio, divorcio o soltería",
+          "action": "ai",
+          "topic": "documentos_honduras"
+        },
+        {
+          "label": "Estudios",
+          "action": "ai",
+          "topic": "documentos_honduras",
+          "description": "Certificados, récord de notas o títulos"
+        },
+        {
+          "label": "Otro documento",
+          "action": "ai",
+          "topic": "documentos_honduras"
+        }
+      ]
+    },
+    {
+      "key": "nacionalidad",
+      "name": "Nacionalidad española",
+      "intro": "¿En qué te ayudo con la nacionalidad? Elige el número:",
+      "button_label": "Ver opciones",
+      "options": [
+        {
+          "label": "Quiero solicitarla",
+          "action": "ai",
+          "topic": "nacionalidad"
+        },
+        {
+          "label": "Examen CCSE o DELE",
+          "action": "ai",
+          "topic": "nacionalidad"
+        },
+        {
+          "label": "Me pidieron un requerimiento",
+          "action": "ai",
+          "topic": "nacionalidad"
+        },
+        {
+          "label": "Consultar mi expediente",
+          "action": "ai",
+          "topic": "tramite_en_curso"
+        }
+      ]
+    },
+    {
+      "key": "servicios",
+      "name": "Servicios del locutorio",
+      "intro": "¿Qué servicio necesitas? Elige el número:",
+      "button_label": "Ver servicios",
+      "options": [
+        {
+          "label": "Recargas telefónicas",
+          "action": "ai",
+          "topic": "servicios_locutorio"
+        },
+        {
+          "label": "Fotocopias",
+          "action": "ai",
+          "topic": "servicios_locutorio"
+        },
+        {
+          "label": "Impresiones",
+          "action": "ai",
+          "topic": "servicios_locutorio"
+        },
+        {
+          "label": "Escaneo",
+          "action": "ai",
+          "topic": "servicios_locutorio"
+        }
+      ]
+    }
+  ],
+  "rates": [
+    {
+      "concept": "Honduras",
+      "kind": "transfer",
+      "currency": "HNL",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 1
+    },
+    {
+      "concept": "Venezuela",
+      "kind": "transfer",
+      "currency": "USD",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 2
+    },
+    {
+      "concept": "Argentina",
+      "kind": "transfer",
+      "currency": "ARS",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 3
+    },
+    {
+      "concept": "Brasil",
+      "kind": "transfer",
+      "currency": "BRL",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 4
+    },
+    {
+      "concept": "Nicaragua",
+      "kind": "transfer",
+      "currency": "USD",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 5
+    },
+    {
+      "concept": "Colombia",
+      "kind": "transfer",
+      "currency": "COP",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 6
+    },
+    {
+      "concept": "Perú",
+      "kind": "transfer",
+      "currency": "PEN",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 7
+    },
+    {
+      "concept": "Ecuador",
+      "kind": "transfer",
+      "currency": "USD",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 8
+    },
+    {
+      "concept": "República Dominicana",
+      "kind": "transfer",
+      "currency": "DOP",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 9
+    },
+    {
+      "concept": "Bolivia",
+      "kind": "transfer",
+      "currency": "BOB",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 10
+    },
+    {
+      "concept": "Guatemala",
+      "kind": "transfer",
+      "currency": "GTQ",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 11
+    },
+    {
+      "concept": "Paraguay",
+      "kind": "transfer",
+      "currency": "PYG",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 12
+    },
+    {
+      "concept": "El Salvador",
+      "kind": "transfer",
+      "currency": "USD",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 13
+    },
+    {
+      "concept": "Filipinas",
+      "kind": "transfer",
+      "currency": "PHP",
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": null,
+      "active": true,
+      "sort_order": 14
+    },
+    {
+      "concept": "Límite por envío",
+      "kind": "info",
+      "currency": null,
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": "Envíos de hasta 2.800 € en una sola operación",
+      "active": true,
+      "sort_order": 100
+    },
+    {
+      "concept": "Formas de pago",
+      "kind": "info",
+      "currency": null,
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": "Aceptamos pago con tarjeta Visa y Mastercard",
+      "active": true,
+      "sort_order": 101
+    },
+    {
+      "concept": "Cambio de divisas",
+      "kind": "info",
+      "currency": null,
+      "rate": null,
+      "threshold_eur": null,
+      "special_rate": null,
+      "condition": "Solo compramos dólares estadounidenses, libras esterlinas y francos suizos, en tienda; no vendemos divisas",
+      "active": true,
+      "sort_order": 102
+    }
+  ]
+}

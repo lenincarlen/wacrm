@@ -100,3 +100,78 @@ export interface AssistantError {
   reviewed_by: string | null
   created_at: string
 }
+
+// ---- Migration 065: menus and assistant building blocks -------------
+
+export const MENU_ACTIONS = ['submenu', 'text', 'ai', 'human'] as const
+export type MenuAction = (typeof MENU_ACTIONS)[number]
+
+export const MENU_RATE_SOURCES = ['transfer_rates', 'currency_rates'] as const
+export type MenuRateSource = (typeof MENU_RATE_SOURCES)[number]
+
+export interface AssistantMenu {
+  id: string
+  account_id: string
+  /** Stable slug used by imports and option targets. */
+  key: string
+  name: string
+  is_main: boolean
+  /** Text sent above the options. */
+  intro: string
+  footer: string | null
+  /** WhatsApp list button (≤ 20 chars). */
+  button_label: string
+  /** List today's rates of this kind before the static options. */
+  rate_source: MenuRateSource | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AssistantMenuOption {
+  id: string
+  account_id: string
+  menu_id: string
+  position: number
+  label: string
+  description: string | null
+  active: boolean
+  action: MenuAction
+  target_menu_id: string | null
+  reply_text: string | null
+  topic: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface FaqEntry {
+  q: string
+  a: string
+}
+
+/** Assistant building blocks added in migration 065. */
+export interface AssistantBlocks {
+  enabled: boolean
+  assistant_name: string | null
+  tone: string | null
+  extra_rules: string | null
+  faq: FaqEntry[]
+  catalog_url: string | null
+  max_transfer_eur: number | string | null
+  rate_quote_template: string | null
+  currency_quote_template: string | null
+  calc_note: string | null
+  menu_repeat_limit: number
+}
+
+/** One numbered entry of the last menu sent (conversations.last_menu). */
+export interface LastMenuItem {
+  n: number
+  label: string
+  option_id?: string
+  rate_id?: string
+}
+
+export interface LastMenu {
+  menu_id: string
+  items: LastMenuItem[]
+}

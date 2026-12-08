@@ -47,3 +47,62 @@ describe('assistant settings form', () => {
     })
   })
 })
+
+describe('assistant building blocks (migration 065)', () => {
+  it('reads NUMERIC and FAQ values from the row', () => {
+    const form = assistantSettingsFromRow({
+      max_transfer_eur: '2800.50',
+      faq: [{ q: '¿Horario?', a: 'De 10 a 22.' }, 'junk'],
+      enabled: true,
+    } as never)
+    expect(form).toMatchObject({ max_transfer_eur: '2800,5', enabled: true, menu_repeat_limit: '2' })
+    expect(form.faq).toEqual([{ q: '¿Horario?', a: 'De 10 a 22.' }])
+  })
+
+  it('parses the blocks and drops empty FAQ rows', () => {
+    const parsed = parseAssistantSettings({
+      ...assistantSettingsFromRow(null),
+      assistant_name: ' Danny ',
+      max_transfer_eur: '2.800',
+      catalog_url: 'https://wa.me/c/123',
+      faq: [{ q: ' ¿Pagos? ', a: ' Tarjeta ' }, { q: '', a: '' }],
+    })
+    expect(parsed).toMatchObject({
+      ok: true,
+      value: {
+        assistant_name: 'Danny',
+        max_transfer_eur: 2800,
+        catalog_url: 'https://wa.me/c/123',
+        faq: [{ q: '¿Pagos?', a: 'Tarjeta' }],
+        tone: null,
+      },
+    })
+  })
+
+  it.each([
+    [{ catalog_url: 'wa.me/c/1' }, 'catalogUrl'],
+    [{ max_transfer_eur: 'mucho' }, 'maxTransfer'],
+    [{ max_transfer_eur: '0' }, 'maxTransfer'],
+    [{ menu_repeat_limit: '0' }, 'menuRepeat'],
+    [{ menu_repeat_limit: '11' }, 'menuRepeat'],
+    [{ faq: [{ q: '¿Sin respuesta?', a: ' ' }] }, 'faq'],
+  ])('rejects %o with %s', (patch, error) => {
+    expect(parseAssistantSettings({ ...assistantSettingsFromRow(null), ...patch })).toEqual({ ok: false, error })
+  })
+})
+
+describe('max transfer in euros', () => {
+  it.each([
+    ['2.800', 2800],
+    ['2800', 2800],
+    ['2.800,50', 2800.5],
+    ['2800,5', 2800.5],
+    ['1.234.567', 1234567],
+    ['2.800 €', 2800],
+  ])('%s → %s', (raw, n) => {
+    expect(parseAssistantSettings({ ...assistantSettingsFromRow(null), max_transfer_eur: raw })).toMatchObject({
+      ok: true,
+      value: { max_transfer_eur: n },
+    })
+  })
+})
