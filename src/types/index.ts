@@ -124,6 +124,10 @@ export interface Contact {
   instagram_igsid?: string | null;
   /** Instagram username without the @. Display only. */
   instagram_username?: string | null;
+  /** Promotions consent (migration 064). */
+  promo_consent?: 'pending' | 'yes' | 'no';
+  promo_consent_at?: string | null;
+  last_channel?: Channel | null;
   name?: string;
   email?: string;
   company?: string;
@@ -206,6 +210,11 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** Assistant state (migration 064). Bot mode: see lib/assistant/bot-mode. */
+  bot_paused_until?: string | null;
+  service_in_progress?: string | null;
+  collected_data?: Record<string, unknown>;
+  followup_sent_at?: string | null;
 }
 
 // ============================================================

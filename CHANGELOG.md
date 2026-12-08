@@ -28,8 +28,17 @@ longer conversations.
 > `supabase/migrations/063_conversation_channel_connection.sql` (links each
 > Messenger/Instagram conversation to the page it arrived through).
 
+> **Migration required:** apply `supabase/migrations/064_assistant.sql`
+> (assistant data: promotions consent on contacts, bot pause and service
+> in progress on conversations, and the `assistant_configs`, `rates`,
+> `assistant_requests`, `consent_events` and `assistant_errors` tables).
+
 ### Added
 
+- **Assistant data model** for the business bot: rates of the day,
+  requests, consent proof, errors and per-account assistant settings
+  (business details, bot pause hours, opt-out keywords, follow-up
+  window), all account-scoped with row-level security.
 - **Connect WhatsApp with Facebook** (Meta Embedded Signup): a button in
   Settings → WhatsApp opens Meta's window to pick or create the
   business, WhatsApp account and number; the CRM registers the number
