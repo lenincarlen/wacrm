@@ -67,32 +67,52 @@ export class FacebookLoginError extends Error {
   }
 }
 
-/**
- * Exchange the popup's `code` for an access token. For WhatsApp
- * Embedded Signup this is a long-lived business integration token.
- */
-export async function exchangeLoginCode(
-  code: string,
-  fetchImpl: typeof fetch = fetch,
+async function requestOAuthToken(
+  params: Record<string, string>,
+  fetchImpl: typeof fetch,
 ): Promise<string> {
   const appId = envValue('META_APP_ID')
   const secret = appSecret()
   if (!appId || !secret) throw new FacebookLoginError('Facebook login is not configured')
 
+  // POST keeps the secret and code out of URLs (and access logs).
   const res = await fetchImpl(`${GRAPH}/oauth/access_token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: appId, client_secret: secret, code }).toString(),
+    body: new URLSearchParams({ client_id: appId, client_secret: secret, ...params }).toString(),
     signal: AbortSignal.timeout(10000),
   })
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>
   if (!res.ok || typeof json.access_token !== 'string') {
     const err = (json.error ?? {}) as Record<string, unknown>
     throw new FacebookLoginError(
-      typeof err.message === 'string' ? err.message : `Code exchange failed (HTTP ${res.status})`,
+      typeof err.message === 'string' ? err.message : `Token request failed (HTTP ${res.status})`,
     )
   }
   return json.access_token
+}
+
+/**
+ * Exchange the popup's `code` for an access token. For WhatsApp
+ * Embedded Signup this is a long-lived business integration token; for
+ * the page login it is a short-lived user token (see extendUserToken).
+ */
+export function exchangeLoginCode(code: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return requestOAuthToken({ code }, fetchImpl)
+}
+
+/**
+ * Trade a short-lived user token for a ~60-day one. Page tokens read
+ * with a long-lived user token don't expire.
+ */
+export function extendUserToken(
+  userToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  return requestOAuthToken(
+    { grant_type: 'fb_exchange_token', fb_exchange_token: userToken },
+    fetchImpl,
+  )
 }
 
 /** Fresh 6-digit two-step verification PIN for /register. */

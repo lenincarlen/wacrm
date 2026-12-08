@@ -2302,7 +2302,7 @@
       "cancel": "Cancel",
       "disconnected": "Account disconnected.",
       "connectTitle": "Connect an account",
-      "connectDesc": "Paste your Facebook page ID and a page access token. A \"Connect with Facebook\" button is coming soon.",
+      "connectDesc": "Paste your Facebook page ID and a page access token.",
       "channel": "Channel",
       "instagramHint": "Instagram connects through the Facebook page linked to your Instagram professional account.",
       "pageIdLabel": "Facebook page ID",
@@ -2323,7 +2323,27 @@
         "invalid_token": "Meta rejected the token or page ID. Make sure it is a token for that page.",
         "no_instagram_account": "This page has no linked Instagram professional account.",
         "already_connected_elsewhere": "This account is already connected to another workspace.",
-        "generic": "Something went wrong. Please try again."
+        "generic": "Something went wrong. Please try again.",
+        "selection_expired": "The authorization expired. Click \"Connect with Facebook\" again.",
+        "not_configured": "Facebook login isn't configured on this server.",
+        "invalid_code": "Meta didn't return a valid authorization. Please try again.",
+        "code_exchange_failed": "Meta rejected the authorization. Please try again."
+      },
+      "showManual": "Connect manually with a page token",
+      "facebook": {
+        "title": "Connect with Facebook",
+        "description": "Log in with Facebook, authorize your pages and Instagram accounts, and pick which to connect. The CRM stores the tokens and subscribes the webhooks for you.",
+        "button": "Connect with Facebook",
+        "httpsRequired": "Facebook only allows connecting from an https:// address. Set up a domain with HTTPS to use this button.",
+        "sdkFailed": "Couldn't load Facebook. Check your connection or ad blocker.",
+        "noPages": "You didn't authorize any page. Try again and select at least one.",
+        "pickTitle": "Choose what to connect",
+        "pickDescription": "These are the pages you authorized. Select the channels you want to handle from the CRM.",
+        "noInstagram": "no linked Instagram account",
+        "cancel": "Cancel",
+        "connectSelected": "Connect",
+        "connectedCount": "{count, plural, one {# account connected.} other {# accounts connected.}}",
+        "notSubscribed": "Meta didn't subscribe a page to the webhook. Connect it again."
       }
     }
   },

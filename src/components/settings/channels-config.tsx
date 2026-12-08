@@ -21,6 +21,10 @@ import type { MetaSocialChannel } from "@/lib/channels/types";
 import { cn } from "@/lib/utils";
 
 import { SettingsPanelHead } from "./settings-panel-head";
+import {
+  FacebookPagesConnect,
+  type FacebookLoginConfig,
+} from "./facebook-pages-connect";
 
 interface Connection {
   id: string;
@@ -58,6 +62,8 @@ export function ChannelsConfig() {
   const [saving, setSaving] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [fbConfig, setFbConfig] = useState<FacebookLoginConfig | null>(null);
+  const [showManual, setShowManual] = useState(false);
 
   const webhookUrl =
     typeof window !== "undefined"
@@ -73,6 +79,20 @@ export function ChannelsConfig() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!canEditSettings) return;
+    let cancelled = false;
+    fetch("/api/channels/facebook-login")
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((c: FacebookLoginConfig) => !cancelled && setFbConfig(c))
+      .catch(() => !cancelled && setFbConfig({ enabled: false }));
+    return () => {
+      cancelled = true;
+    };
+  }, [canEditSettings]);
+
+  const fbEnabled = fbConfig?.enabled === true;
 
   function errorText(code: unknown): string {
     return typeof code === "string" &&
@@ -201,7 +221,21 @@ export function ChannelsConfig() {
         </CardContent>
       </Card>
 
-      {canEditSettings && (
+      {canEditSettings && fbEnabled && fbConfig && (
+        <FacebookPagesConnect config={fbConfig} onConnected={load} />
+      )}
+
+      {canEditSettings && fbEnabled && !showManual && (
+        <Button
+          variant="link"
+          className="h-auto p-0 text-xs text-muted-foreground"
+          onClick={() => setShowManual(true)}
+        >
+          {t("showManual")}
+        </Button>
+      )}
+
+      {canEditSettings && (!fbEnabled || showManual) && (
         <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle className="text-foreground">{t("connectTitle")}</CardTitle>

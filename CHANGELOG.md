@@ -36,6 +36,10 @@ longer conversations.
   with a fresh PIN (shown once), subscribes it to the webhook and stores
   the token encrypted. Needs `META_WA_SIGNUP_CONFIG_ID` and HTTPS; see
   `docs/conectar-facebook.md`. The manual form stays available.
+- **Connect Messenger and Instagram with Facebook**: log in, authorize
+  pages, then pick which pages / Instagram accounts to connect. Page
+  tokens are long-lived, stored encrypted and never sent to the browser.
+  Needs `META_PAGES_LOGIN_CONFIG_ID`; the manual form is still available.
 - The WhatsApp webhook also accepts `META_WEBHOOK_VERIFY_TOKEN` as its
   verify token, so the app webhook can be set up before any number.
 - **Multichannel inbox.** Messenger and Instagram messages arrive

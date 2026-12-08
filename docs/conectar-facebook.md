@@ -5,7 +5,7 @@ tipo de conexión que usan Kommo o SendPulse:
 
 - **WhatsApp**: registro integrado de Meta (*Embedded Signup*).
 - **Messenger e Instagram**: inicio de sesión de Facebook para empresas,
-  con selección de páginas (en preparación).
+  con selección de páginas.
 
 Se hace **una vez por instalación** (por VPS). Cada cliente que instale
 el CRM en su propio servidor necesita su propia app de Meta y sus propias
@@ -110,6 +110,8 @@ formulario manual.
 
 ## 5. Probar
 
+Para WhatsApp:
+
 1. Entra al CRM como administrador → **Configuración → WhatsApp** →
    **Conectar con Facebook**.
 2. En la ventana de Meta elige (o crea) el negocio, la cuenta de WhatsApp
@@ -117,6 +119,15 @@ formulario manual.
 3. Al cerrar la ventana el CRM registra el número, lo suscribe al webhook
    y muestra un **PIN de 6 dígitos una sola vez**. Guárdalo: es el PIN de
    verificación en dos pasos del número y el CRM no lo almacena.
+
+Para Messenger e Instagram:
+
+1. **Configuración → Messenger e Instagram** → **Conectar con Facebook**.
+2. En la ventana de Meta autoriza las páginas (y sus cuentas de Instagram
+   profesionales vinculadas).
+3. El CRM muestra la lista: marca los canales que quieres atender y pulsa
+   **Conectar**. Los tokens de página se guardan cifrados y no caducan.
+   No pasan por el navegador.
 
 Si el número ya tenía un PIN de verificación en dos pasos (por ejemplo,
 porque venía de otro proveedor), el registro fallará con un aviso.

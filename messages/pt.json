@@ -2302,7 +2302,7 @@
       "cancel": "Cancelar",
       "disconnected": "Conta desconectada.",
       "connectTitle": "Conectar uma conta",
-      "connectDesc": "Cole o ID da sua página do Facebook e um token de acesso da página. Em breve haverá um botão \"Conectar com o Facebook\".",
+      "connectDesc": "Cole o ID da sua página do Facebook e um token de acesso da página.",
       "channel": "Canal",
       "instagramHint": "O Instagram é conectado pela página do Facebook vinculada à sua conta profissional do Instagram.",
       "pageIdLabel": "ID da página do Facebook",
@@ -2323,7 +2323,27 @@
         "invalid_token": "A Meta rejeitou o token ou o ID da página. Verifique se é um token dessa página.",
         "no_instagram_account": "Esta página não tem uma conta profissional do Instagram vinculada.",
         "already_connected_elsewhere": "Esta conta já está conectada a outro espaço de trabalho.",
-        "generic": "Algo deu errado. Tente novamente."
+        "generic": "Algo deu errado. Tente novamente.",
+        "selection_expired": "A autorização expirou. Clique em \"Conectar com o Facebook\" novamente.",
+        "not_configured": "O login com o Facebook não está configurado neste servidor.",
+        "invalid_code": "A Meta não retornou uma autorização válida. Tente novamente.",
+        "code_exchange_failed": "A Meta rejeitou a autorização. Tente novamente."
+      },
+      "showManual": "Conectar manualmente com um token de página",
+      "facebook": {
+        "title": "Conectar com o Facebook",
+        "description": "Entre com o Facebook, autorize suas páginas e contas do Instagram e escolha quais conectar. O CRM guarda os tokens e inscreve os webhooks para você.",
+        "button": "Conectar com o Facebook",
+        "httpsRequired": "O Facebook só permite conectar a partir de um endereço https://. Configure um domínio com HTTPS para usar este botão.",
+        "sdkFailed": "Não foi possível carregar o Facebook. Verifique sua conexão ou bloqueador de anúncios.",
+        "noPages": "Você não autorizou nenhuma página. Tente novamente e marque pelo menos uma.",
+        "pickTitle": "Escolha o que conectar",
+        "pickDescription": "Estas são as páginas que você autorizou. Marque os canais que deseja atender pelo CRM.",
+        "noInstagram": "sem conta do Instagram vinculada",
+        "cancel": "Cancelar",
+        "connectSelected": "Conectar",
+        "connectedCount": "{count, plural, one {# conta conectada.} other {# contas conectadas.}}",
+        "notSubscribed": "A Meta não inscreveu alguma página no webhook. Conecte-a novamente."
       }
     }
   },

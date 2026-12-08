@@ -74,3 +74,22 @@ describe('helpers', () => {
     expect(isPlausibleLoginCode(42)).toBe(false)
   })
 })
+
+describe('extendUserToken', () => {
+  it('requests a long-lived token with fb_exchange_token', async () => {
+    vi.stubEnv('META_APP_ID', '123')
+    vi.stubEnv('META_APP_SECRET', 'sec')
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ access_token: 'long' }), { status: 200 }),
+    )
+    const { extendUserToken } = await import('./facebook-login')
+    expect(await extendUserToken('short', fetchImpl as unknown as typeof fetch)).toBe('long')
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(Object.fromEntries(new URLSearchParams(String(init.body)))).toEqual({
+      client_id: '123',
+      client_secret: 'sec',
+      grant_type: 'fb_exchange_token',
+      fb_exchange_token: 'short',
+    })
+  })
+})

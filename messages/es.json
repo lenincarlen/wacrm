@@ -2302,7 +2302,7 @@
       "cancel": "Cancelar",
       "disconnected": "Cuenta desconectada.",
       "connectTitle": "Conectar una cuenta",
-      "connectDesc": "Pega el ID de tu página de Facebook y un token de acceso de la página. Pronto podrás hacerlo con el botón «Conectar con Facebook».",
+      "connectDesc": "Pega el ID de tu página de Facebook y un token de acceso de la página.",
       "channel": "Canal",
       "instagramHint": "Instagram se conecta a través de la página de Facebook vinculada a tu cuenta profesional de Instagram.",
       "pageIdLabel": "ID de la página de Facebook",
@@ -2323,7 +2323,27 @@
         "invalid_token": "Meta rechazó el token o el ID de la página. Comprueba que sea un token de esa página.",
         "no_instagram_account": "Esta página no tiene una cuenta profesional de Instagram vinculada.",
         "already_connected_elsewhere": "Esta cuenta ya está conectada en otro espacio de trabajo.",
-        "generic": "No se pudo completar la acción. Inténtalo de nuevo."
+        "generic": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "selection_expired": "La autorización caducó. Vuelve a pulsar «Conectar con Facebook».",
+        "not_configured": "Este servidor no tiene configurado el inicio de sesión con Facebook.",
+        "invalid_code": "Meta no devolvió una autorización válida. Inténtalo de nuevo.",
+        "code_exchange_failed": "Meta rechazó la autorización. Inténtalo de nuevo."
+      },
+      "showManual": "Conectar a mano con un token de página",
+      "facebook": {
+        "title": "Conectar con Facebook",
+        "description": "Inicia sesión con Facebook, autoriza tus páginas y cuentas de Instagram y elige cuáles conectar. El CRM guarda los tokens y suscribe los webhooks por ti.",
+        "button": "Conectar con Facebook",
+        "httpsRequired": "Facebook solo permite conectar desde una dirección https://. Configura un dominio con HTTPS para usar este botón.",
+        "sdkFailed": "No se pudo cargar Facebook. Revisa tu conexión o un bloqueador de anuncios.",
+        "noPages": "No autorizaste ninguna página. Vuelve a intentarlo y marca al menos una.",
+        "pickTitle": "Elige qué conectar",
+        "pickDescription": "Estas son las páginas que autorizaste. Marca los canales que quieres atender desde el CRM.",
+        "noInstagram": "sin cuenta de Instagram vinculada",
+        "cancel": "Cancelar",
+        "connectSelected": "Conectar",
+        "connectedCount": "{count, plural, one {# cuenta conectada.} other {# cuentas conectadas.}}",
+        "notSubscribed": "Meta no aceptó suscribir alguna página al webhook. Vuelve a conectarla."
       }
     }
   },

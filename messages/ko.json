@@ -2302,7 +2302,7 @@
       "cancel": "취소",
       "disconnected": "계정 연결이 해제되었습니다.",
       "connectTitle": "계정 연결",
-      "connectDesc": "Facebook 페이지 ID와 페이지 액세스 토큰을 붙여넣으세요. \"Facebook으로 연결\" 버튼이 곧 제공됩니다.",
+      "connectDesc": "Facebook 페이지 ID와 페이지 액세스 토큰을 붙여넣으세요.",
       "channel": "채널",
       "instagramHint": "Instagram은 Instagram 프로페셔널 계정에 연결된 Facebook 페이지를 통해 연결됩니다.",
       "pageIdLabel": "Facebook 페이지 ID",
@@ -2323,7 +2323,27 @@
         "invalid_token": "Meta가 토큰 또는 페이지 ID를 거부했습니다. 해당 페이지의 토큰인지 확인하세요.",
         "no_instagram_account": "이 페이지에 연결된 Instagram 프로페셔널 계정이 없습니다.",
         "already_connected_elsewhere": "이 계정은 이미 다른 워크스페이스에 연결되어 있습니다.",
-        "generic": "문제가 발생했습니다. 다시 시도하세요."
+        "generic": "문제가 발생했습니다. 다시 시도하세요.",
+        "selection_expired": "승인이 만료되었습니다. \"Facebook으로 연결\"을 다시 누르세요.",
+        "not_configured": "이 서버에는 Facebook 로그인이 설정되어 있지 않습니다.",
+        "invalid_code": "Meta가 유효한 승인을 반환하지 않았습니다. 다시 시도하세요.",
+        "code_exchange_failed": "Meta가 승인을 거부했습니다. 다시 시도하세요."
+      },
+      "showManual": "페이지 토큰으로 직접 연결",
+      "facebook": {
+        "title": "Facebook으로 연결",
+        "description": "Facebook으로 로그인하고 페이지와 Instagram 계정을 승인한 뒤 연결할 항목을 선택하세요. CRM이 토큰을 저장하고 웹훅을 구독합니다.",
+        "button": "Facebook으로 연결",
+        "httpsRequired": "Facebook은 https:// 주소에서만 연결을 허용합니다. 이 버튼을 사용하려면 HTTPS 도메인을 설정하세요.",
+        "sdkFailed": "Facebook을 불러오지 못했습니다. 연결 상태나 광고 차단기를 확인하세요.",
+        "noPages": "승인한 페이지가 없습니다. 다시 시도하고 하나 이상 선택하세요.",
+        "pickTitle": "연결할 항목 선택",
+        "pickDescription": "승인한 페이지 목록입니다. CRM에서 응대할 채널을 선택하세요.",
+        "noInstagram": "연결된 Instagram 계정 없음",
+        "cancel": "취소",
+        "connectSelected": "연결",
+        "connectedCount": "{count, plural, other {#개 계정이 연결되었습니다.}}",
+        "notSubscribed": "Meta가 일부 페이지를 웹훅에 구독하지 않았습니다. 다시 연결하세요."
       }
     }
   },
