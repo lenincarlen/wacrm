@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
+  channelsInUse,
+  contactSearchText,
+  matchesChannel,
   matchesContactFilters,
   normalizeConversation,
 } from "./conversations";
@@ -141,5 +144,35 @@ describe("normalizeConversation", () => {
     };
     // A contactless row passes through untouched (consumers use `?.`).
     expect(normalizeConversation(raw).contact).toBeNull();
+  });
+});
+
+describe("channel filter", () => {
+  const wa = makeConversation({ name: "Ana" });
+  const ig = { ...makeConversation({ name: "Leo", phone: "", instagram_username: "leo.ig" }), channel: "instagram" as const };
+  const fb = { ...makeConversation({ name: "Eva", phone: "" }), channel: "messenger" as const };
+
+  it("treats a conversation without channel as WhatsApp", () => {
+    expect(matchesChannel(wa, "whatsapp")).toBe(true);
+    expect(matchesChannel(wa, "instagram")).toBe(false);
+  });
+
+  it("matches everything when no channel is selected", () => {
+    expect([wa, ig, fb].every((c) => matchesChannel(c, null))).toBe(true);
+  });
+
+  it("matches only the selected channel", () => {
+    expect([wa, ig, fb].filter((c) => matchesChannel(c, "messenger"))).toEqual([fb]);
+  });
+
+  it("lists channels in use in canonical order", () => {
+    expect(channelsInUse([ig, wa])).toEqual(["whatsapp", "instagram"]);
+    expect(channelsInUse([wa])).toEqual(["whatsapp"]);
+    expect(channelsInUse([])).toEqual([]);
+  });
+
+  it("lets search find an Instagram username", () => {
+    expect(contactSearchText(ig)).toContain("leo.ig");
+    expect(contactSearchText(wa)).toContain("123");
   });
 });

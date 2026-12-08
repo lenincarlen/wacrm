@@ -43,6 +43,7 @@ import {
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
+import { conversationChannel } from '@/lib/channels/types';
 import {
   resolveTemplateRow,
   templateBodyParams,
@@ -234,6 +235,17 @@ export async function sendMessageToConversation(
 
   if (convError || !conversation) {
     throw new SendMessageError('not_found', 'Conversation not found', 404);
+  }
+
+  // This sender only speaks WhatsApp. Messenger / Instagram threads
+  // (migration 062) have no phone or BSUID to send to, so refuse them
+  // clearly instead of failing on the contact's empty phone below.
+  if (conversationChannel(conversation) !== 'whatsapp') {
+    throw new SendMessageError(
+      'channel_not_supported',
+      `Sending on ${conversationChannel(conversation)} is not available yet`,
+      400
+    );
   }
 
   const contact = conversation.contact;

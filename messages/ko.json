@@ -346,6 +346,8 @@
       "filterClosed": "닫힘",
       "tags": "태그",
       "company": "회사",
+      "channel": "채널",
+      "allChannels": "모든 채널",
       "allCompanies": "전체 회사",
       "clearAll": "모두 지우기",
       "noConversations": "대화를 찾을 수 없습니다",
@@ -2990,5 +2992,10 @@
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
     }
+  },
+  "Channels": {
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram"
   }
 }

@@ -61,6 +61,8 @@ import {
   templateNamesInMessages,
 } from "@/lib/whatsapp/template-message-view";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
+import { conversationChannel } from "@/lib/channels/types";
+import { ChannelIcon } from "./channel-icon";
 import { resolveAssignmentResult } from "@/lib/inbox/assignment";
 import {
   businessReactionOn,
@@ -191,6 +193,7 @@ export function MessageThread({
   const locale = useLocale();
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
+  const tChannels = useTranslations("Channels");
 
   const { user } = useAuth();
   const { getPresence, getRow, now } = usePresence();
@@ -991,6 +994,7 @@ export function MessageThread({
   }
 
   const displayName = contact.name || contactHandle(contact);
+  const channel = conversationChannel(conversation ?? {});
   const messageGroups = groupMessagesByDate(messages);
   const currentStatus = STATUS_OPTIONS.find(
     (s) => s.value === conversation.status
@@ -1031,9 +1035,13 @@ export function MessageThread({
             {displayName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+              <span className="truncate">{displayName}</span>
+              <ChannelIcon channel={channel} className="size-3.5" />
+            </h2>
             <p className="truncate text-xs text-muted-foreground">
-              {contactHandle(contact)}
+              {/* Messenger contacts have no phone or public handle. */}
+              {contactHandle(contact) || tChannels(channel)}
             </p>
           </div>
           {/* Session timer badge — hidden on the narrowest phones so

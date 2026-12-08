@@ -19,8 +19,18 @@ longer conversations.
 > (widens the per-conversation auto-reply cap from 1–20 to 1–500; existing
 > values are kept).
 
+> **Migration required:** apply `supabase/migrations/062_multichannel.sql`
+> (adds `conversations.channel`, Messenger/Instagram ids on contacts and
+> the `channel_connections` table; existing conversations become
+> `whatsapp`).
+
 ### Added
 
+- **Multichannel inbox (base).** Messenger and Instagram messages arrive
+  through the new `/api/meta/webhook` endpoint (set
+  `META_WEBHOOK_VERIFY_TOKEN`) and show up in the inbox with a channel
+  badge and a channel filter. Replying on those channels comes in a
+  later update.
 - **Message batching for auto-reply.** After an inbound message the bot
   waits `AI_REPLY_DEBOUNCE_MS` (default 8 s, max 15 s, 0 disables); if the
   customer keeps typing, only the newest message is answered, covering the

@@ -1,4 +1,9 @@
 import type { Conversation, Contact, Tag } from "@/types";
+import {
+  CHANNELS,
+  conversationChannel,
+  type Channel,
+} from "@/lib/channels/types";
 
 /**
  * Conversation select that embeds the contact plus its tags, so the Inbox
@@ -68,4 +73,30 @@ export function matchesContactFilters(
   }
 
   return true;
+}
+
+/**
+ * Channels present in the loaded conversations, in canonical order. The
+ * Inbox only shows the channel filter when there is more than one.
+ */
+export function channelsInUse(conversations: Conversation[]): Channel[] {
+  const present = new Set(conversations.map((c) => conversationChannel(c)));
+  return CHANNELS.filter((ch) => present.has(ch));
+}
+
+/** Channel filter for the Inbox; `null` means every channel. */
+export function matchesChannel(
+  conversation: Conversation,
+  channel: Channel | null,
+): boolean {
+  return channel === null || conversationChannel(conversation) === channel;
+}
+
+/** Text the Inbox search matches against for a conversation's contact. */
+export function contactSearchText(conversation: Conversation): string {
+  const c = conversation.contact;
+  return [c?.name, c?.phone, c?.instagram_username, conversation.last_message_text]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 }

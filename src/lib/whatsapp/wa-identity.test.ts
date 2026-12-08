@@ -248,6 +248,12 @@ describe('contactHandle', () => {
     ).toBe('@realsheenanelson')
   })
 
+  it('shows the Instagram @username for an Instagram contact', () => {
+    expect(
+      contactHandle({ phone: '', instagram_username: 'paisa.cliente' })
+    ).toBe('@paisa.cliente')
+  })
+
   it('falls back to the BSUID rather than rendering a blank row', () => {
     expect(
       contactHandle({ phone: '', wa_user_id: 'US.13491208655302741918' })

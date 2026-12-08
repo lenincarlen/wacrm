@@ -346,6 +346,8 @@
       "filterClosed": "Cerradas",
       "tags": "Etiquetas",
       "company": "Empresa",
+      "channel": "Canal",
+      "allChannels": "Todos los canales",
       "allCompanies": "Todas las empresas",
       "clearAll": "Limpiar todo",
       "noConversations": "No se encontraron conversaciones",
@@ -2990,5 +2992,10 @@
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
     }
+  },
+  "Channels": {
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram"
   }
 }

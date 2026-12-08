@@ -1,5 +1,8 @@
 import type { AccountRole } from "@/lib/auth/roles";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
+import type { Channel } from "@/lib/channels/types";
+
+export type { Channel } from "@/lib/channels/types";
 
 export type {
   InteractiveMessagePayload,
@@ -115,6 +118,12 @@ export interface Contact {
   /** WhatsApp username without the leading @. Display only: usernames
    *  are user-changeable, so they must never key a contact. */
   wa_username?: string | null;
+  /** Facebook Messenger page-scoped ID (migration 062). */
+  messenger_psid?: string | null;
+  /** Instagram-scoped ID (migration 062). */
+  instagram_igsid?: string | null;
+  /** Instagram username without the @. Display only. */
+  instagram_username?: string | null;
   name?: string;
   email?: string;
   company?: string;
@@ -173,6 +182,8 @@ export interface Conversation {
   user_id: string;
   contact_id: string;
   status: ConversationStatus;
+  /** Messaging channel (migration 062). Absent on rows read before it → WhatsApp. */
+  channel?: Channel;
   assigned_agent_id?: string;
   last_message_text?: string;
   last_message_at?: string;

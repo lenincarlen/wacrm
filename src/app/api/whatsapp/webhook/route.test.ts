@@ -39,6 +39,8 @@ const h = vi.hoisted(() => ({
     /** Patches applied to an existing `contacts` row. */
     contactUpdates: [] as Record<string, unknown>[],
     whatsappConfigLookups: [] as { columns: string; value: unknown }[],
+    /** Third .eq() on the conversation lookup — the channel scope (062). */
+    conversationChannelFilters: [] as [string, unknown][],
     /** broadcast_recipients row the status webhook targets. */
     broadcastRecipient: null as { id: string; status: string } | null,
     /** Patches applied to that broadcast_recipients row. */
@@ -79,18 +81,24 @@ vi.mock('@supabase/supabase-js', () => ({
             }),
           }
         case 'conversations':
-          // findOrCreateConversation: select().eq().eq().order().limit()
+          // findOrCreateConversation:
+          // select().eq(account).eq(contact).eq(channel).order().limit()
           return {
             select: () => ({
               eq: () => ({
                 eq: () => ({
-                  order: () => ({
-                    limit: () =>
-                      Promise.resolve({
-                        data: [h.state.conversation],
-                        error: null,
+                  eq: (column: string, value: unknown) => {
+                    h.state.conversationChannelFilters.push([column, value])
+                    return {
+                      order: () => ({
+                        limit: () =>
+                          Promise.resolve({
+                            data: [h.state.conversation],
+                            error: null,
+                          }),
                       }),
-                  }),
+                    }
+                  },
                 }),
               }),
             }),
@@ -379,6 +387,7 @@ beforeEach(() => {
   h.state.contactInserts = []
   h.state.contactUpdates = []
   h.state.whatsappConfigLookups = []
+  h.state.conversationChannelFilters = []
   h.state.broadcastRecipient = null
   h.state.recipientUpdates = []
   mockFindExistingContact.mockResolvedValue({
@@ -426,6 +435,9 @@ describe('inbound webhook: idempotent insert (#367)', () => {
     expect(h.state.rpcCalls).toHaveLength(1)
     expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
     expect(h.dispatchWebhookEvent).toHaveBeenCalledTimes(1)
+    // Only the contact's WhatsApp thread is considered (migration 062):
+    // the same contact may also have a Messenger / Instagram thread.
+    expect(h.state.conversationChannelFilters).toEqual([['channel', 'whatsapp']])
   })
 
   it('a replayed delivery is a no-op: no unread bump, no fan-out', async () => {

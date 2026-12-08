@@ -4,9 +4,14 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   CONVERSATION_SELECT,
+  channelsInUse,
+  contactSearchText,
+  matchesChannel,
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
+import { conversationChannel, type Channel } from "@/lib/channels/types";
+import { ChannelIcon } from "./channel-icon";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
@@ -55,7 +60,8 @@ export function ConversationList({
   initialFilter = "all",
 }: ConversationListProps) {
   const t = useTranslations("Inbox.conversationList");
-  
+  const tChannels = useTranslations("Channels");
+
   const FILTER_OPTIONS: { label: string; value: InboxFilter }[] = useMemo(() => [
     { label: t("filterAll"), value: "all" },
     { label: t("filterUnread"), value: "unread" },
@@ -82,6 +88,9 @@ export function ConversationList({
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
+  // Channel filter (migration 062). Only offered once the inbox holds more
+  // than one channel, so a WhatsApp-only account sees no extra control.
+  const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
 
   // Keep the latest callback in a ref so the fetch effect below can
   // have a stable, empty-dep identity. Previously the fetch useCallback
@@ -168,8 +177,16 @@ export function ConversationList({
     return m;
   }, [tags]);
 
+  const channels = useMemo(() => channelsInUse(conversations), [conversations]);
+  // Ignore a stale selection once the picker is hidden (one channel left).
+  const activeChannel = channels.length > 1 ? selectedChannel : null;
+
   const filtered = useMemo(() => {
     let result = applyInboxFilter(conversations, filter, now);
+
+    if (activeChannel !== null) {
+      result = result.filter((c) => matchesChannel(c, activeChannel));
+    }
 
     // Contact-based filters (tags via OR logic, exact company match).
     if (selectedTagIds.length > 0 || selectedCompany !== null) {
@@ -183,16 +200,11 @@ export function ConversationList({
 
     if (search.trim()) {
       const q = search.toLowerCase();
-      result = result.filter((c) => {
-        const name = c.contact?.name?.toLowerCase() ?? "";
-        const phone = c.contact?.phone?.toLowerCase() ?? "";
-        const lastMsg = c.last_message_text?.toLowerCase() ?? "";
-        return name.includes(q) || phone.includes(q) || lastMsg.includes(q);
-      });
+      result = result.filter((c) => contactSearchText(c).includes(q));
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, activeChannel]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -266,6 +278,53 @@ export function ConversationList({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {channels.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  activeChannel
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {activeChannel ? (
+                  <>
+                    <ChannelIcon channel={activeChannel} className="size-3.5" labelled={false} />
+                    {tChannels(activeChannel)}
+                  </>
+                ) : (
+                  t("channel")
+                )}
+                <ChevronDown className="h-3 w-3" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="border-border bg-popover">
+                <DropdownMenuItem
+                  onClick={() => setSelectedChannel(null)}
+                  className={cn(
+                    "text-sm",
+                    activeChannel === null ? "text-primary" : "text-popover-foreground"
+                  )}
+                >
+                  {t("allChannels")}
+                </DropdownMenuItem>
+                {channels.map((ch) => (
+                  <DropdownMenuItem
+                    key={ch}
+                    onClick={() => setSelectedChannel(ch)}
+                    className={cn(
+                      "gap-2 text-sm",
+                      activeChannel === ch ? "text-primary" : "text-popover-foreground"
+                    )}
+                  >
+                    <ChannelIcon channel={ch} labelled={false} />
+                    {tChannels(ch)}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           {tags.length > 0 && (
             <DropdownMenu>
@@ -442,7 +501,11 @@ function ConversationItem({
 }: ConversationItemProps) {
   const dateLocale = getDateLocale(useLocale());
   const contact = conversation.contact;
-  const displayName = contact?.name || contact?.phone || t("unknown");
+  const displayName =
+    contact?.name ||
+    contact?.phone ||
+    (contact?.instagram_username ? `@${contact.instagram_username}` : "") ||
+    t("unknown");
   const initials = displayName.charAt(0).toUpperCase();
 
   const handleClick = useCallback(() => {
@@ -464,8 +527,8 @@ function ConversationItem({
         isActive && "border-l-2 border-primary bg-muted/70"
       )}
     >
-      {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      {/* Avatar, with the conversation's channel in the corner */}
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
         {contact?.avatar_url ? (
           <img
             src={contact.avatar_url}
@@ -475,6 +538,9 @@ function ConversationItem({
         ) : (
           initials
         )}
+        <span className="absolute -bottom-0.5 -right-0.5 flex size-4.5 items-center justify-center rounded-full bg-card ring-1 ring-border">
+          <ChannelIcon channel={conversationChannel(conversation)} className="size-3" />
+        </span>
       </div>
 
       {/* Content */}

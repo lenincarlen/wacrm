@@ -150,15 +150,19 @@ export function identityDisplayName(identity: WaIdentity): string {
  * left the inbox's phone row and the contact detail's phone field
  * rendering as a blank line. Falls back to `@username`, then to the
  * BSUID itself, so the row always says something true about how to
- * recognise this person.
+ * recognise this person. Messenger / Instagram contacts (migration 062)
+ * have no phone either: Instagram shows its @username; Messenger has no
+ * public handle, so it renders blank like before.
  */
 export function contactHandle(contact: {
   phone?: string | null
   wa_username?: string | null
   wa_user_id?: string | null
+  instagram_username?: string | null
 }): string {
   if (contact.phone?.trim()) return contact.phone
   if (contact.wa_username?.trim()) return `@${contact.wa_username.trim()}`
+  if (contact.instagram_username?.trim()) return `@${contact.instagram_username.trim()}`
   return contact.wa_user_id?.trim() ?? ''
 }
 

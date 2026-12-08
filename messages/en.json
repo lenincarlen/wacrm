@@ -346,6 +346,8 @@
       "filterClosed": "Closed",
       "tags": "Tags",
       "company": "Company",
+      "channel": "Channel",
+      "allChannels": "All channels",
       "allCompanies": "All companies",
       "clearAll": "Clear all",
       "noConversations": "No conversations found",
@@ -2990,5 +2992,10 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "Channels": {
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram"
   }
 }

@@ -212,11 +212,13 @@ interface CapturedWrites {
 function sendPathDb(
   templateRows: unknown[],
   captured: CapturedWrites,
-  contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' }
+  contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' },
+  conversationExtra: Record<string, unknown> = {}
 ): SupabaseClient {
   const conversation = {
     id: 'cv-1',
     contact,
+    ...conversationExtra,
   };
   const config = {
     id: 'cfg-1',
@@ -528,5 +530,33 @@ describe('sendMessageToConversation — statuses that beat the insert', () => {
       'acct-1',
       'wamid.text'
     );
+  });
+});
+
+describe('sendMessageToConversation — channel guard (migration 062)', () => {
+  it('refuses a Messenger / Instagram conversation before touching WhatsApp', async () => {
+    for (const channel of ['messenger', 'instagram']) {
+      const captured: CapturedWrites = {};
+      await expect(
+        sendMessageToConversation(
+          sendPathDb([], captured, { id: 'ct-ig', phone: '', instagram_igsid: 'IGSID' }, { channel }),
+          'acct-1',
+          { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola' }
+        )
+      ).rejects.toMatchObject({ code: 'channel_not_supported', status: 400 });
+      expect(captured.message).toBeUndefined();
+    }
+  });
+
+  it('still sends on WhatsApp conversations, with or without the column', async () => {
+    for (const extra of [{ channel: 'whatsapp' }, {}]) {
+      const captured: CapturedWrites = {};
+      await sendMessageToConversation(
+        sendPathDb([], captured, undefined, extra),
+        'acct-1',
+        { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola' }
+      );
+      expect(captured.message?.content_text).toBe('Hola');
+    }
   });
 });

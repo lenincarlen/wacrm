@@ -86,6 +86,7 @@ for file in "$MIGRATIONS_DIR"/*.sql; do
 
   echo "applying: $base.sql"
   {
+    printf 'SET client_min_messages = warning;\n'
     cat "$file"
     printf '\n;\nINSERT INTO supabase_migrations.schema_migrations (version, name) VALUES (%s, %s);\n' \
       "'$version'" "'$name'"
