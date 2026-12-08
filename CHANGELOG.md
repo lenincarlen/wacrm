@@ -40,6 +40,10 @@ longer conversations.
 
 ### Added
 
+- **Company name** (Settings → Overview): admins can rename the company,
+  and the name is shown at the top of the sidebar instead of the generic
+  product name. Sign-up and page descriptions no longer say "CRM
+  template".
 - **Assistant menus** (Settings → Assistant): a main menu and submenus
   sent by the system, never by the AI. Options open a submenu, reply
   with fixed text, hand over to the AI with a topic or to an agent, and

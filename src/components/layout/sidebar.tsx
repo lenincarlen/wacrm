@@ -9,6 +9,7 @@ import {
   writeSidebarCollapsed,
 } from "@/lib/ui/sidebar-collapse";
 import { useAuth } from "@/hooks/use-auth";
+import { brandName } from "@/lib/branding/brand-name";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
@@ -139,6 +140,9 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
     !profileLoading &&
     !!account?.name &&
     account.name !== profile?.full_name;
+  // Header title: the company name (Settings → Overview), or the
+  // generic product name while the account still carries the owner's.
+  const brand = brandName(account?.name, profile, t("title"));
 
   // Desktop-only "icons only" mode. Every class it drives is lg:-prefixed,
   // so the mobile drawer always renders full width with labels. Read after
@@ -222,13 +226,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         >
           <Link
             href="/dashboard"
-            className={cn("flex items-center gap-2", hideCollapsed)}
+            className={cn("flex min-w-0 items-center gap-2", hideCollapsed)}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <span className="text-sm font-semibold text-foreground">
-              {t("title")}
+            <span className="truncate text-sm font-semibold text-foreground" title={brand}>
+              {brand}
             </span>
           </Link>
           <button

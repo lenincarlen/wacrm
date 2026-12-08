@@ -17,7 +17,7 @@
     "linkInvalid": "Não foi possível entrar com esse link. Se estava confirmando seu e-mail, ele já pode estar verificado — basta entrar abaixo. Para redefinir a senha, peça um novo link e abra-o no mesmo navegador em que o solicitou."
   },
   "Sidebar": {
-    "title": "Modelo de CRM para WhatsApp",
+    "title": "CRM",
     "primaryNav": "Principal",
     "dashboard": "Painel",
     "inbox": "Caixa de entrada",
@@ -2521,6 +2521,15 @@
           "ratePair": "Taxa \"{concept}\": o limite e a taxa especial vão juntos."
         }
       }
+    },
+    "company": {
+      "title": "Nome da empresa",
+      "description": "Aparece no topo do menu lateral. Você pode alterá-lo quando quiser.",
+      "placeholder": "Por exemplo, Acme CRM",
+      "save": "Salvar",
+      "saved": "Nome da empresa salvo.",
+      "invalid": "Escreva um nome de 1 a {max} caracteres.",
+      "saveFailed": "Não foi possível salvar o nome. Tente novamente."
     }
   },
   "SignupPage": {
@@ -2532,7 +2541,7 @@
     "titleJoin": "Criar conta e entrar na equipe",
     "title": "Criar conta",
     "descJoin": "Confirme seu e-mail e depois aceite o convite para entrar na sua equipe.",
-    "desc": "Comece a usar o Modelo de CRM para WhatsApp",
+    "desc": "Crie sua conta para começar.",
     "fullNameLabel": "Nome completo",
     "fullNamePlaceholder": "João Silva",
     "emailLabel": "E-mail",
@@ -2725,7 +2734,7 @@
     "lastMessage": " Última mensagem do cliente: “{message}”"
   },
   "Metadata": {
-    "description": "Modelo de CRM para WhatsApp que você pode hospedar por conta própria."
+    "description": "CRM de atendimento para WhatsApp, Messenger e Instagram."
   },
   "Currency": {
     "USD": "Dólar americano",

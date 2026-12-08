@@ -17,7 +17,7 @@
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
   },
   "Sidebar": {
-    "title": "CRM Template for WhatsApp",
+    "title": "CRM",
     "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
@@ -2521,6 +2521,15 @@
           "ratePair": "Rate \"{concept}\": threshold and special rate go together."
         }
       }
+    },
+    "company": {
+      "title": "Company name",
+      "description": "Shown at the top of the sidebar. You can change it at any time.",
+      "placeholder": "For example, Acme CRM",
+      "save": "Save",
+      "saved": "Company name saved.",
+      "invalid": "Enter a name between 1 and {max} characters.",
+      "saveFailed": "Couldn't save the name. Please try again."
     }
   },
   "SignupPage": {
@@ -2532,7 +2541,7 @@
     "titleJoin": "Create account & join",
     "title": "Create account",
     "descJoin": "Verify your email, then accept the invitation to join your team.",
-    "desc": "Get started with CRM Template for WhatsApp",
+    "desc": "Create your account to get started.",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
     "emailLabel": "Email",
@@ -2725,7 +2734,7 @@
     "lastMessage": " Last customer message: “{message}”"
   },
   "Metadata": {
-    "description": "Self-hostable CRM template for WhatsApp."
+    "description": "Customer service CRM for WhatsApp, Messenger and Instagram."
   },
   "Currency": {
     "USD": "US Dollar",

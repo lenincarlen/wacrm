@@ -17,7 +17,7 @@
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste."
   },
   "Sidebar": {
-    "title": "Plantilla de CRM para WhatsApp",
+    "title": "CRM",
     "primaryNav": "Principal",
     "dashboard": "Panel",
     "inbox": "Bandeja de entrada",
@@ -2521,6 +2521,15 @@
           "ratePair": "Tasa \"{concept}\": el umbral y la tasa especial van juntos."
         }
       }
+    },
+    "company": {
+      "title": "Nombre de la empresa",
+      "description": "Aparece arriba en el menú lateral. Puedes cambiarlo cuando quieras.",
+      "placeholder": "Por ejemplo, Paisa CRM",
+      "save": "Guardar",
+      "saved": "Nombre de la empresa guardado.",
+      "invalid": "Escribe un nombre de 1 a {max} caracteres.",
+      "saveFailed": "No se pudo guardar el nombre. Inténtalo de nuevo."
     }
   },
   "SignupPage": {
@@ -2532,7 +2541,7 @@
     "titleJoin": "Crear cuenta y unirse",
     "title": "Crear cuenta",
     "descJoin": "Verifica tu correo y luego acepta la invitación para unirte a tu equipo.",
-    "desc": "Empieza a usar la Plantilla de CRM para WhatsApp",
+    "desc": "Crea tu cuenta para empezar.",
     "fullNameLabel": "Nombre completo",
     "fullNamePlaceholder": "Juan Pérez",
     "emailLabel": "Correo electrónico",
@@ -2725,7 +2734,7 @@
     "lastMessage": " Último mensaje del cliente: “{message}”"
   },
   "Metadata": {
-    "description": "Plantilla de CRM para WhatsApp que puedes alojar tú mismo."
+    "description": "CRM de atención para WhatsApp, Messenger e Instagram."
   },
   "Currency": {
     "USD": "Dólar estadounidense",
