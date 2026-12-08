@@ -25,6 +25,8 @@ import {
   generateInviteToken,
   inviteExpiresAt,
   inviteUrl,
+  PERMANENT_INVITE_EXPIRES_AT,
+  PERMANENT_INVITE_EXPIRY,
 } from "@/lib/auth/invitations";
 import { isAccountRole } from "@/lib/auth/roles";
 import {
@@ -197,13 +199,18 @@ export async function POST(request: Request) {
     }
 
     const expiresInDaysRaw = body?.expiresInDays;
-    // `clampExpiryDays` tolerates undefined / NaN / negatives by
-    // collapsing to the safe default, so we just pass the raw
-    // value through after a type narrow.
+    // `"never"` → permanent link (stored as a far-future sentinel;
+    // still single-use and revocable). Otherwise `clampExpiryDays`
+    // tolerates undefined / NaN / negatives by collapsing to the safe
+    // default, so we just pass the raw value through after a type narrow.
+    const permanent = expiresInDaysRaw === PERMANENT_INVITE_EXPIRY;
     const expiresInDays =
       typeof expiresInDaysRaw === "number" ? expiresInDaysRaw : undefined;
-    const expiryDays = clampExpiryDays(expiresInDays);
-    const expiresAt = inviteExpiresAt(expiryDays);
+    const expiryDays = permanent ? null : clampExpiryDays(expiresInDays);
+    const expiresAt =
+      expiryDays === null
+        ? PERMANENT_INVITE_EXPIRES_AT
+        : inviteExpiresAt(expiryDays);
 
     let label: string | null = null;
     if (typeof body?.label === "string") {
@@ -246,6 +253,7 @@ export async function POST(request: Request) {
         // Plaintext payload — visible to the admin exactly once.
         token,
         url: inviteUrl(token, getBaseUrl(request)),
+        // null = permanent (never expires).
         expiresInDays: expiryDays,
       },
       { status: 201 },

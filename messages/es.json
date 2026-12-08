@@ -1651,6 +1651,7 @@
       "created": "Creada el {date}",
       "expiresInDays": "expira en {days} {days, plural, =1 {día} other {días}}",
       "expiresInHours": "expira en {hours} {hours, plural, =1 {hora} other {horas}}",
+      "neverExpires": "sin caducidad",
       "expired": "expirada",
       "revoke": "Revocar",
       "revokedToast": "Invitación revocada",
@@ -1670,6 +1671,7 @@
     "invite": {
       "inviteCreated": "Invitación creada",
       "inviteCreatedDesc": "Comparte este enlace con tu nuevo compañero. Podrá registrarse (o iniciar sesión) y unirse a la cuenta como <bold>{role}</bold>. El enlace es válido por <bold>{days} {days, plural, =1 {día} other {días}}</bold>.",
+      "inviteCreatedDescPermanent": "Comparte este enlace con tu nuevo compañero. Podrá registrarse (o iniciar sesión) y unirse a la cuenta como <bold>{role}</bold>. El enlace <bold>no caduca</bold>, pero solo se puede usar una vez.",
       "inviteLink": "Enlace de invitación",
       "copy": "Copiar",
       "saveLinkNow": "Guarda este enlace ahora.",
@@ -1685,6 +1687,7 @@
       "days1": "1 día",
       "days7": "7 días",
       "days30": "30 días",
+      "never": "Sin caducidad",
       "labelTitle": "Etiqueta",
       "optional": "(opcional)",
       "labelPlaceholder": "p. ej. Sara — equipo de soporte",
@@ -1696,6 +1699,7 @@
       "copied": "Enlace de invitación copiado",
       "clipboardBlocked": "Portapapeles bloqueado: copia el enlace manualmente",
       "whatsappMessage": "Únete a {accountName} en wacrm con este enlace (válido por {expiresInDays} días): {url}",
+      "whatsappMessagePermanent": "Únete a {accountName} en wacrm con este enlace: {url}",
       "createFailed": "No se pudo crear la invitación"
     },
     "tagsAndFields": {
@@ -2340,6 +2344,7 @@
     "signIn": "Iniciar sesión",
     "invitedTo": "Te invitaron a <account>{name}</account>",
     "joinAs": "Te unirás como <badge>{role}</badge>. Enlace válido hasta {date}.",
+    "joinAsPermanent": "Te unirás como <badge>{role}</badge>. Este enlace no caduca.",
     "accepting": "Aceptando…",
     "acceptInvitation": "Aceptar invitación",
     "acceptNote": "Al aceptar, tu acceso pasa a {name}. La cuenta personal vacía que se creó al registrarte se eliminará.",

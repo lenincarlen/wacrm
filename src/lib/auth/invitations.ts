@@ -31,6 +31,26 @@ export const DEFAULT_INVITE_EXPIRY_DAYS = 7;
 /** Hard ceiling on user-supplied `expiresInDays` (1 year). */
 export const MAX_INVITE_EXPIRY_DAYS = 365;
 
+/**
+ * Value the API accepts as `expiresInDays` for a link that never
+ * expires. Such links are still single-use and revocable.
+ */
+export const PERMANENT_INVITE_EXPIRY = "never";
+
+/**
+ * `account_invitations.expires_at` is NOT NULL and the redeem RPCs
+ * reject `expires_at <= NOW()`, so a permanent invite stores this
+ * far-future sentinel instead of NULL. No schema change needed, and
+ * JS `Date` parses it (unlike Postgres 'infinity').
+ */
+export const PERMANENT_INVITE_EXPIRES_AT = new Date("9999-12-31T23:59:59.000Z");
+
+/** True when `expires_at` is the permanent-invite sentinel. */
+export function isPermanentInviteExpiry(expiresAt: string | Date): boolean {
+  const d = expiresAt instanceof Date ? expiresAt : new Date(expiresAt);
+  return d.getUTCFullYear() >= 9999;
+}
+
 export interface GeneratedToken {
   /** Plaintext token — return to the creator ONCE, never persist. */
   token: string;

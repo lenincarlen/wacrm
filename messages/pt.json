@@ -1651,6 +1651,7 @@
       "created": "Criado em {date}",
       "expiresInDays": "expira em {days} {days, plural, =1 {dia} other {dias}}",
       "expiresInHours": "expira em {hours} {hours, plural, =1 {hora} other {horas}}",
+      "neverExpires": "sem expiração",
       "expired": "expirado",
       "revoke": "Revogar",
       "revokedToast": "Convite revogado",
@@ -1670,6 +1671,7 @@
     "invite": {
       "inviteCreated": "Convite criado",
       "inviteCreatedDesc": "Compartilhe este link com o novo colega. Ele poderá se cadastrar (ou entrar) e ingressar na conta como <bold>{role}</bold>. O link é válido por <bold>{days} {days, plural, =1 {dia} other {dias}}</bold>.",
+      "inviteCreatedDescPermanent": "Compartilhe este link com o novo colega. Ele poderá se cadastrar (ou entrar) e ingressar na conta como <bold>{role}</bold>. O link <bold>não expira</bold>, mas só pode ser usado uma vez.",
       "inviteLink": "Link do convite",
       "copy": "Copiar",
       "saveLinkNow": "Salve este link agora.",
@@ -1685,6 +1687,7 @@
       "days1": "1 dia",
       "days7": "7 dias",
       "days30": "30 dias",
+      "never": "Sem expiração",
       "labelTitle": "Rótulo",
       "optional": "(opcional)",
       "labelPlaceholder": "ex.: Sara — equipe de suporte",
@@ -1696,6 +1699,7 @@
       "copied": "Link do convite copiado",
       "clipboardBlocked": "Área de transferência bloqueada — copie o link manualmente",
       "whatsappMessage": "Entre em {accountName} no wacrm usando este link (válido por {expiresInDays, plural, =1 {# dia} other {# dias}}): {url}",
+      "whatsappMessagePermanent": "Entre em {accountName} no wacrm usando este link: {url}",
       "createFailed": "Falha ao criar o convite"
     },
     "tagsAndFields": {
@@ -2340,6 +2344,7 @@
     "signIn": "Entrar",
     "invitedTo": "Você foi convidado para <account>{name}</account>",
     "joinAs": "Você entrará como <badge>{role}</badge>. Link válido até {date}.",
+    "joinAsPermanent": "Você entrará como <badge>{role}</badge>. Este link não expira.",
     "accepting": "Aceitando…",
     "acceptInvitation": "Aceitar convite",
     "acceptNote": "Ao aceitar, seu login passa para {name}. Sua conta pessoal vazia criada no cadastro será removida.",

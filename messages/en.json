@@ -1651,6 +1651,7 @@
       "created": "Created {date}",
       "expiresInDays": "expires in {days} {days, plural, =1 {day} other {days}}",
       "expiresInHours": "expires in {hours} {hours, plural, =1 {hour} other {hours}}",
+      "neverExpires": "never expires",
       "expired": "expired",
       "revoke": "Revoke",
       "revokedToast": "Invitation revoked",
@@ -1670,6 +1671,7 @@
     "invite": {
       "inviteCreated": "Invite created",
       "inviteCreatedDesc": "Share this link with your new teammate. They'll be able to sign up (or sign in) and join the account as <bold>{role}</bold>. The link is valid for <bold>{days} {days, plural, =1 {day} other {days}}</bold>.",
+      "inviteCreatedDescPermanent": "Share this link with your new teammate. They will be able to sign up (or sign in) and join the account as <bold>{role}</bold>. The link <bold>does not expire</bold>, but it can only be used once.",
       "inviteLink": "Invite link",
       "copy": "Copy",
       "saveLinkNow": "Save this link now.",
@@ -1685,6 +1687,7 @@
       "days1": "1 day",
       "days7": "7 days",
       "days30": "30 days",
+      "never": "No expiry",
       "labelTitle": "Label",
       "optional": "(optional)",
       "labelPlaceholder": "e.g. Sara — support team",
@@ -1696,6 +1699,7 @@
       "copied": "Invite link copied",
       "clipboardBlocked": "Clipboard blocked — copy the link manually",
       "whatsappMessage": "Join {accountName} on wacrm using this link (valid for {expiresInDays} days): {url}",
+      "whatsappMessagePermanent": "Join {accountName} on wacrm using this link: {url}",
       "createFailed": "Failed to create invitation"
     },
     "tagsAndFields": {
@@ -2340,6 +2344,7 @@
     "signIn": "Sign in",
     "invitedTo": "You're invited to <account>{name}</account>",
     "joinAs": "You'll join as <badge>{role}</badge>. Link valid until {date}.",
+    "joinAsPermanent": "You will join as <badge>{role}</badge>. This link does not expire.",
     "accepting": "Accepting…",
     "acceptInvitation": "Accept invitation",
     "acceptNote": "Accepting moves your login into {name}. Your empty personal account from signup will be cleaned up.",

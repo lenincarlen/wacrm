@@ -53,6 +53,9 @@ const EXPIRY_OPTIONS = [
   { value: '1', labelKey: 'days1' },
   { value: '7', labelKey: 'days7' },
   { value: '30', labelKey: 'days30' },
+  // Must match PERMANENT_INVITE_EXPIRY in src/lib/auth/invitations.ts
+  // (not imported: that module pulls in node:crypto).
+  { value: 'never', labelKey: 'never' },
 ];
 
 // Server caps label at 80 chars (see src/app/api/account/invitations/route.ts).
@@ -63,7 +66,8 @@ const MAX_LABEL_LEN = 80;
 interface CreatedInvite {
   url: string;
   role: InviteRole;
-  expiresInDays: number;
+  /** null = permanent link. */
+  expiresInDays: number | null;
   /** Snapshotted at creation time so a later account rename can't
    *  retroactively change the wa.me message text on the result step. */
   accountName: string;
@@ -110,7 +114,7 @@ export function InviteMemberDialog({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           role,
-          expiresInDays: Number(expiry),
+          expiresInDays: expiry === 'never' ? 'never' : Number(expiry),
           label: trimmedLabel || undefined,
         }),
       });
@@ -123,7 +127,7 @@ export function InviteMemberDialog({
 
       const data = (await res.json()) as {
         url: string;
-        expiresInDays: number;
+        expiresInDays: number | null;
       };
 
       setResult({
@@ -165,7 +169,11 @@ export function InviteMemberDialog({
     // for users in multi-team contexts where "our wacrm account"
     // wouldn't be enough to disambiguate.
     const accountName = result?.accountName ?? t('fallbackAccountName');
-    const message = t('whatsappMessage', { accountName, expiresInDays: result?.expiresInDays ?? 0, url });
+    const days = result?.expiresInDays ?? null;
+    const message =
+      days === null
+        ? t('whatsappMessagePermanent', { accountName, url })
+        : t('whatsappMessage', { accountName, expiresInDays: days, url });
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
   }
 
@@ -189,11 +197,16 @@ export function InviteMemberDialog({
                 {t('inviteCreated')}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                {t.rich('inviteCreatedDesc', {
-                  role: tRoles(result.role),
-                  days: result.expiresInDays,
-                  bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
-                })}
+                {result.expiresInDays === null
+                  ? t.rich('inviteCreatedDescPermanent', {
+                      role: tRoles(result.role),
+                      bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
+                    })
+                  : t.rich('inviteCreatedDesc', {
+                      role: tRoles(result.role),
+                      days: result.expiresInDays,
+                      bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
+                    })}
               </DialogDescription>
             </DialogHeader>
 

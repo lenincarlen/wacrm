@@ -6,7 +6,9 @@ import {
   hashInviteToken,
   inviteExpiresAt,
   inviteUrl,
+  isPermanentInviteExpiry,
   MAX_INVITE_EXPIRY_DAYS,
+  PERMANENT_INVITE_EXPIRES_AT,
 } from "./invitations";
 
 describe("generateInviteToken", () => {
@@ -140,5 +142,27 @@ describe("inviteExpiresAt", () => {
       now.getTime() + MAX_INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
     );
     expect(out.toISOString()).toBe(expected.toISOString());
+  });
+});
+
+describe("permanent invites", () => {
+  it("uses a far-future sentinel that is later than any clamped expiry", () => {
+    const longest = inviteExpiresAt(MAX_INVITE_EXPIRY_DAYS, new Date());
+    expect(PERMANENT_INVITE_EXPIRES_AT.getTime()).toBeGreaterThan(
+      longest.getTime(),
+    );
+    expect(PERMANENT_INVITE_EXPIRES_AT.toISOString()).toBe(
+      "9999-12-31T23:59:59.000Z",
+    );
+  });
+
+  it("recognises the sentinel as stored and returned by Postgres", () => {
+    expect(isPermanentInviteExpiry(PERMANENT_INVITE_EXPIRES_AT)).toBe(true);
+    expect(isPermanentInviteExpiry("9999-12-31T23:59:59+00:00")).toBe(true);
+  });
+
+  it("does not flag ordinary expiries as permanent", () => {
+    expect(isPermanentInviteExpiry(inviteExpiresAt(30))).toBe(false);
+    expect(isPermanentInviteExpiry("2027-01-01T00:00:00Z")).toBe(false);
   });
 });

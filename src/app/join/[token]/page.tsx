@@ -296,20 +296,32 @@ export default function JoinPage() {
         })}
       </CardTitle>
       <CardDescription className="text-muted-foreground">
-        {t.rich('joinAs', {
-          role: tRoles(peek.role),
-          date: new Date(peek.expires_at).toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          }),
-          badge: (chunks) => (
-            <span className="inline-flex items-center gap-1 text-foreground">
-              <ShieldCheck className="size-3.5 text-primary" />
-              {chunks}
-            </span>
-          ),
-        })}
+        {/* Permanent invites store a year-9999 sentinel (see
+            PERMANENT_INVITE_EXPIRES_AT) — don't print that date. */}
+        {new Date(peek.expires_at).getUTCFullYear() >= 9999
+          ? t.rich('joinAsPermanent', {
+              role: tRoles(peek.role),
+              badge: (chunks) => (
+                <span className="inline-flex items-center gap-1 text-foreground">
+                  <ShieldCheck className="size-3.5 text-primary" />
+                  {chunks}
+                </span>
+              ),
+            })
+          : t.rich('joinAs', {
+              role: tRoles(peek.role),
+              date: new Date(peek.expires_at).toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              }),
+              badge: (chunks) => (
+                <span className="inline-flex items-center gap-1 text-foreground">
+                  <ShieldCheck className="size-3.5 text-primary" />
+                  {chunks}
+                </span>
+              ),
+            })}
       </CardDescription>
     </CardHeader>
   );
