@@ -17,7 +17,7 @@ import { NextResponse, after } from 'next/server'
 import { supabaseAdmin } from '@/lib/channels/admin-client'
 import { fetchMetaUserProfile } from '@/lib/channels/meta-graph'
 import { processMetaWebhookEvents } from '@/lib/channels/meta-inbound'
-import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { dispatchInboundToBot } from '@/lib/assistant/engine'
 import { parseMetaWebhook } from '@/lib/channels/meta-webhook'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
@@ -86,13 +86,15 @@ export async function POST(request: Request) {
         dispatchEvent: dispatchWebhookEvent,
         onMessageStored: async (message) => {
           aiReplies.push(
-            dispatchInboundToAiReply({
+            dispatchInboundToBot({
               accountId: message.accountId,
               conversationId: message.conversationId,
               contactId: message.contactId,
               configOwnerUserId: message.connection.user_id,
               inboundMessageId: message.mid,
               channel: message.channel,
+              text: message.text,
+              interactiveReplyId: message.interactiveReplyId,
             }),
           )
         },

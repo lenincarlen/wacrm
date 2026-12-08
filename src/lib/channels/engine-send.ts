@@ -14,6 +14,7 @@ import {
   metaRecipientId,
   sendMetaMessages,
   sendMetaTypingOn,
+  type MetaOutboundParams,
   type SendConnection,
 } from './meta-send'
 import { conversationChannel, type MetaSocialChannel } from './types'
@@ -59,7 +60,25 @@ export async function engineSendChannelText(args: {
   aiGenerated?: boolean
   fetchImpl?: typeof fetch
 }): Promise<{ message_id: string }> {
-  const { db, accountId, conversationId, text } = args
+  return engineSendChannelMessage({
+    ...args,
+    params: { messageType: 'text', contentText: args.text },
+  })
+}
+
+/**
+ * Send and persist a bot message (text or interactive menu, sent as
+ * quick replies) on a Messenger / Instagram conversation.
+ */
+export async function engineSendChannelMessage(args: {
+  db: SupabaseClient
+  accountId: string
+  conversationId: string
+  params: MetaOutboundParams
+  aiGenerated?: boolean
+  fetchImpl?: typeof fetch
+}): Promise<{ message_id: string }> {
+  const { db, accountId, conversationId, params } = args
   const target = await resolveTarget(db, accountId, conversationId)
 
   const mid = await sendMetaMessages({
@@ -67,15 +86,18 @@ export async function engineSendChannelText(args: {
     pageId: target.connection.page_id,
     accessToken: decrypt(target.connection.access_token),
     recipientId: target.recipientId,
-    messages: buildMetaMessages(target.channel, { messageType: 'text', contentText: text }),
+    messages: buildMetaMessages(target.channel, params),
     fetchImpl: args.fetchImpl,
   })
 
+  const interactive = params.messageType === 'interactive' ? (params.interactivePayload ?? null) : null
+  const text = interactive ? interactive.body : (params.contentText ?? '')
   const { error: msgErr } = await db.from('messages').insert({
     conversation_id: conversationId,
     sender_type: 'bot',
-    content_type: 'text',
+    content_type: interactive ? 'interactive' : 'text',
     content_text: text,
+    ...(interactive ? { interactive_payload: interactive } : {}),
     message_id: mid,
     status: 'sent',
     ai_generated: args.aiGenerated ?? false,

@@ -2402,7 +2402,7 @@
         "faq": "Each FAQ needs a question and an answer."
       },
       "botTitle": "Virtual assistant",
-      "botDesc": "When enabled, the assistant replies instead of the AI auto-reply. Tone, rules and FAQs make up its instructions.",
+      "botDesc": "When enabled, the assistant answers customers on every channel instead of the AI auto-reply. Menus and rates are answered by the system; for everything else it uses the AI set up in Settings → AI (it must be active). Tone, rules and FAQs make up its instructions.",
       "ratesTitle": "Rates and calculations",
       "ratesDesc": "The system does the maths, never the AI. Set how a rate is quoted and the per-transfer limit.",
       "templateHelp": "Placeholders: {concepto}, {moneda}, {tasa}, {umbral}, {tasa_especial}, {condicion}. Text inside [[ ]] only appears when the rate has a threshold and special rate. Leave empty to use the sample text.",

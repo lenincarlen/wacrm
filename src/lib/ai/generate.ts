@@ -24,39 +24,45 @@ export interface GenerateArgs {
  * of the raw text. Throws `AiError` on any provider/network failure.
  */
 export async function generateReply(args: GenerateArgs): Promise<GenerateResult> {
+  const result = await generateRawText(args)
+
+  // A refusal is never sent to the customer as-is: hand off to a human.
+  if (result.refused) return { text: '', handoff: true, usage: result.usage }
+
+  return parseGeneration(result.text, result.usage)
+}
+
+/**
+ * The provider's raw output (no handoff parsing). Used by callers that
+ * ask for a structured answer, such as the business assistant's JSON.
+ * Throws `AiError` on any provider/network failure.
+ */
+export async function generateRawText(
+  args: GenerateArgs,
+): Promise<{ text: string; usage: AiUsage | null; refused?: boolean }> {
   const { config, systemPrompt, messages } = args
-  const timeoutMs = aiRequestTimeoutMs()
   const providerArgs = {
     apiKey: config.apiKey,
     model: config.model,
     systemPrompt,
     messages,
-    timeoutMs,
+    timeoutMs: aiRequestTimeoutMs(),
     baseUrl: config.baseUrl,
   }
 
-  let result: { text: string; usage: AiUsage | null; refused?: boolean }
   switch (config.provider) {
     case 'openai':
-      result = await generateOpenAi(providerArgs)
-      break
+      return generateOpenAi(providerArgs)
     case 'openai_compatible':
-      result = await generateOpenAiCompatible(providerArgs)
-      break
+      return generateOpenAiCompatible(providerArgs)
     case 'anthropic':
-      result = await generateAnthropic(providerArgs)
-      break
+      return generateAnthropic(providerArgs)
     default:
       throw new AiError(`Unsupported AI provider: ${config.provider}`, {
         code: 'unsupported_provider',
         status: 400,
       })
   }
-
-  // A refusal is never sent to the customer as-is: hand off to a human.
-  if (result.refused) return { text: '', handoff: true, usage: result.usage }
-
-  return parseGeneration(result.text, result.usage)
 }
 
 /**

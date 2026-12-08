@@ -276,8 +276,8 @@ vi.mock('@/lib/automations/engine', () => ({
 vi.mock('@/lib/flows/engine', () => ({
   dispatchInboundToFlows: h.dispatchInboundToFlows,
 }))
-vi.mock('@/lib/ai/auto-reply', () => ({
-  dispatchInboundToAiReply: h.dispatchInboundToAiReply,
+vi.mock('@/lib/assistant/engine', () => ({
+  dispatchInboundToBot: h.dispatchInboundToAiReply,
 }))
 vi.mock('@/lib/webhooks/deliver', () => ({
   dispatchWebhookEvent: h.dispatchWebhookEvent,
@@ -512,9 +512,12 @@ describe('inbound webhook: template quick-reply buttons (#478)', () => {
       (call) => (call[0] as { triggerType: string }).triggerType,
     )
     expect(triggers).toContain('interactive_reply')
-    // The AI auto-reply must stay out of it — a button tap is not a
-    // free-text question.
-    expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+    // The bot dispatcher gets the tap with its id; it ignores ids that
+    // aren't assistant menu rows and the AI auto-reply never sees taps
+    // (covered in src/lib/assistant/engine.test.ts).
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledWith(
+      expect.objectContaining({ interactiveReplyId: 'YES_INTERESTED' }),
+    )
   })
 
   it('falls back to the label when the template button carries no payload', async () => {

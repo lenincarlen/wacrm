@@ -7,8 +7,8 @@ const h = vi.hoisted(() => ({
   dispatchInboundToAiReply: vi.fn(async () => {}),
 }))
 
-vi.mock('@/lib/ai/auto-reply', () => ({
-  dispatchInboundToAiReply: h.dispatchInboundToAiReply,
+vi.mock('@/lib/assistant/engine', () => ({
+  dispatchInboundToBot: h.dispatchInboundToAiReply,
 }))
 
 vi.mock('next/server', () => ({
@@ -114,7 +114,7 @@ describe('POST /api/meta/webhook', () => {
     expect(deps.db).toEqual({ fake: 'db' })
   })
 
-  it('hands each stored message to the AI auto-reply on its channel', async () => {
+  it('hands each stored message to the bot on its channel', async () => {
     h.processMetaWebhookEvents.mockImplementationOnce((async (
       _events: unknown,
       deps: { onMessageStored: (m: unknown) => Promise<void> },
@@ -142,6 +142,8 @@ describe('POST /api/meta/webhook', () => {
       configOwnerUserId: 'owner-1',
       inboundMessageId: 'm_1',
       channel: 'instagram',
+      text: 'Hola',
+      interactiveReplyId: null,
     })
   })
 

@@ -2402,7 +2402,7 @@
         "faq": "Cada pregunta frecuente necesita pregunta y respuesta."
       },
       "botTitle": "Asistente virtual",
-      "botDesc": "Cuando está activado, el asistente responde en lugar de la respuesta automática con IA. Tono, reglas y preguntas frecuentes forman sus instrucciones.",
+      "botDesc": "Cuando está activado, el asistente atiende a los clientes en todos los canales en lugar de la respuesta automática con IA. Los menús y las tasas los responde el sistema; para el resto usa la IA configurada en Ajustes → IA (debe estar activa). Tono, reglas y preguntas frecuentes forman sus instrucciones.",
       "ratesTitle": "Tasas y cálculos",
       "ratesDesc": "El cálculo lo hace el sistema, nunca la IA. Aquí defines cómo se cita una tasa y el límite por envío.",
       "templateHelp": "Marcadores: {concepto}, {moneda}, {tasa}, {umbral}, {tasa_especial}, {condicion}. Lo que va entre [[ ]] solo aparece si la tasa tiene umbral y tasa especial. Déjalo vacío para usar el texto de ejemplo.",

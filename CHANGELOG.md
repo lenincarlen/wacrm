@@ -40,6 +40,24 @@ longer conversations.
 
 ### Added
 
+- **Business assistant engine.** With Settings → Assistant switched on,
+  the assistant answers on WhatsApp, Messenger and Instagram instead of
+  the generic AI auto-reply:
+  - menu choices (typed number, tapped row or option text) are answered
+    by the system: submenus, today's rate for a country, fixed texts or
+    an agent; only "AI" options and free text go to the AI, which
+    answers in JSON;
+  - calculations: the AI only marks where the figure goes and the
+    system fills it in with today's rate; without a rate today no figure
+    is given and an agent is asked for;
+  - after the configured number of menus in a row without a choice, an
+    agent is offered instead of the menu;
+  - if the AI fails or answers something unreadable, the customer gets a
+    short message, the bot pauses, the conversation goes to the handoff
+    agent and the error appears in Records;
+  - the inbox shows the bot controls while the assistant is on, and the
+    assistant is not bound by the generic auto-reply's per-conversation
+    cap (the account-wide AI rate limit still applies).
 - **Company name** (Settings → Overview): admins can rename the company,
   and the name is shown at the top of the sidebar instead of the generic
   product name. Sign-up and page descriptions no longer say "CRM

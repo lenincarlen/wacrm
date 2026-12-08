@@ -23,7 +23,8 @@ export async function fetchAiAccountStatus(
     if (!res.ok) return { autoReplyOn: false }
     const j = await res.json()
     const status = {
-      autoReplyOn: !!(j?.configured && j?.is_active && j?.auto_reply_enabled),
+      // The generic AI auto-reply, or the business assistant.
+      autoReplyOn: !!(j?.configured && j?.is_active && j?.auto_reply_enabled) || j?.assistant_enabled === true,
     }
     statusCache.set(accountId, { status, expiresAt: now() + AI_ACCOUNT_STATUS_TTL_MS })
     return status

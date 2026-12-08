@@ -21,6 +21,16 @@ beforeEach(() => {
 })
 
 describe('fetchAiAccountStatus', () => {
+  it('counts the business assistant as a bot that answers', async () => {
+    const on = vi.fn(async () => configResponse({ ...OFF, assistant_enabled: true })) as unknown as typeof fetch
+    expect(await fetchAiAccountStatus('acc', on, now)).toEqual({ autoReplyOn: true })
+    invalidateAiAccountStatus()
+    const unconfigured = vi.fn(async () =>
+      configResponse({ configured: false, assistant_enabled: true }),
+    ) as unknown as typeof fetch
+    expect(await fetchAiAccountStatus('acc', unconfigured, now)).toEqual({ autoReplyOn: true })
+  })
+
   it('serves a cached status within the TTL', async () => {
     const fetchImpl = vi.fn(async () => configResponse(LIVE)) as unknown as typeof fetch
     expect(await fetchAiAccountStatus('acc', fetchImpl, now)).toEqual({ autoReplyOn: true })

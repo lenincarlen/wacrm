@@ -21,7 +21,7 @@ import {
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
-import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { dispatchInboundToBot } from '@/lib/assistant/engine'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   applyBroadcastRecipientStatus,
@@ -938,13 +938,14 @@ async function processMessage(
     }).catch((err) => console.error('[automations] dispatch failed:', err))
   }
 
-  // AI auto-reply. Runs only for plain-text inbound the deterministic
-  // flow runner did NOT consume (flows win over the LLM), and only when
-  // the account has enabled it. Awaited inside `after()` (same reason as
-  // the webhook dispatch below); `dispatchInboundToAiReply` owns its
-  // eligibility gates + try/catch and never throws.
-  if (!contentConsumed && !interactiveReplyId && inboundText.trim()) {
-    await dispatchInboundToAiReply({
+  // Bot reply: the business assistant when the account has it switched
+  // on (it also handles taps on its own menus), otherwise the generic AI
+  // auto-reply for plain text. Only for inbound the deterministic flow
+  // runner did NOT consume (flows win). Awaited inside `after()` (same
+  // reason as the webhook dispatch below); `dispatchInboundToBot` owns
+  // its eligibility gates + try/catch and never throws.
+  if (!contentConsumed && (inboundText.trim() || interactiveReplyId)) {
+    await dispatchInboundToBot({
       accountId,
       conversationId: conversation.id,
       contactId: contactRecord.id,
@@ -952,6 +953,8 @@ async function processMessage(
       // Lets the bot show "typing…" (and mark the message read) while
       // the reply is generated.
       inboundMessageId: message.id,
+      text: inboundText,
+      interactiveReplyId: interactiveReplyId ?? null,
     })
   }
 

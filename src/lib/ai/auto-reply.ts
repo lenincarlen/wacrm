@@ -256,11 +256,11 @@ export async function dispatchInboundToAiReply(
   }
 }
 
-function sleep(ms: number): Promise<void> {
+export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function hasNewerInbound(
+export async function hasNewerInbound(
   db: ReturnType<typeof supabaseAdmin>,
   conversationId: string,
   inboundMessageId: string,
@@ -281,7 +281,7 @@ async function hasNewerInbound(
  * every failure (no WhatsApp config, bad token, Meta 4xx) with a warning
  * — the indicator is cosmetic, the reply is not.
  */
-async function showTypingIndicator(
+export async function showTypingIndicator(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
   inboundMessageId: string,

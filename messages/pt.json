@@ -2402,7 +2402,7 @@
         "faq": "Cada pergunta frequente precisa de pergunta e resposta."
       },
       "botTitle": "Assistente virtual",
-      "botDesc": "Quando ativado, o assistente responde no lugar da resposta automática com IA. Tom, regras e perguntas frequentes formam suas instruções.",
+      "botDesc": "Quando ativado, o assistente atende os clientes em todos os canais no lugar da resposta automática com IA. Menus e taxas são respondidos pelo sistema; para o resto usa a IA configurada em Configurações → IA (deve estar ativa). Tom, regras e perguntas frequentes formam suas instruções.",
       "ratesTitle": "Taxas e cálculos",
       "ratesDesc": "O cálculo é feito pelo sistema, nunca pela IA. Aqui você define como uma taxa é informada e o limite por envio.",
       "templateHelp": "Marcadores: {concepto}, {moneda}, {tasa}, {umbral}, {tasa_especial}, {condicion}. O que está entre [[ ]] só aparece se a taxa tiver limite e taxa especial. Deixe vazio para usar o texto de exemplo.",

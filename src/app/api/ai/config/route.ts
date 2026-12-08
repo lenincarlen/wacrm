@@ -49,7 +49,16 @@ export async function GET() {
       )
     }
 
-    if (!data) return NextResponse.json({ configured: false })
+    // The business assistant (Settings → Assistant) also answers
+    // customers; the inbox shows the bot controls when either is on.
+    const { data: assistant } = await supabase
+      .from('assistant_configs')
+      .select('enabled')
+      .eq('account_id', accountId)
+      .maybeSingle()
+    const assistant_enabled = assistant?.enabled === true
+
+    if (!data) return NextResponse.json({ configured: false, assistant_enabled })
     // The keys are selected only to derive the has_* flags; neither is
     // returned to the client.
     const { api_key, embeddings_api_key, ...safe } = data
@@ -57,6 +66,7 @@ export async function GET() {
       configured: true,
       has_key: !!api_key,
       has_embeddings_key: !!embeddings_api_key,
+      assistant_enabled,
       ...safe,
     })
   } catch (err) {

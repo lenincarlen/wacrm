@@ -24,6 +24,7 @@ import {
   type AssistantSettingsForm,
 } from "@/lib/assistant/settings-form";
 import { DEFAULT_CURRENCY_QUOTE, DEFAULT_TRANSFER_QUOTE } from "@/lib/assistant/calc";
+import { invalidateAiAccountStatus } from "@/lib/ai/account-status-cache";
 
 import { AssistantMenusEditor } from "./assistant-menus";
 import { AssistantImportExport } from "./assistant-import";
@@ -76,6 +77,8 @@ export function AssistantSettings() {
       toast.error(t("errors.save"));
       return;
     }
+    // The inbox bot controls depend on whether the assistant is on.
+    invalidateAiAccountStatus(accountId);
     toast.success(t("saved"));
   }
 
