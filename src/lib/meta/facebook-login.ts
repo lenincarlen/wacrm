@@ -47,7 +47,7 @@ function appSecret(): string | null {
 
 /**
  * What the browser needs to open the popup, or null when this deploy
- * isn't set up for it (the UI then shows only the manual form). Never
+ * isn't set up for it (the UI then lists what is missing). Never
  * includes the secret.
  */
 export function facebookLoginClientConfig(
@@ -58,6 +58,21 @@ export function facebookLoginClientConfig(
   if (!appId || !configId || !appSecret()) return null
   if (!/^\d+$/.test(appId) || !/^\d+$/.test(configId)) return null
   return { appId, configId, graphVersion: META_GRAPH_VERSION }
+}
+
+/**
+ * Names of the settings this deploy still lacks for "Connect with
+ * Facebook" (empty when ready). Names only — never values — so the
+ * admin screen can say what to add in the hosting panel.
+ */
+export function facebookLoginMissing(purpose: FacebookLoginPurpose): string[] {
+  const missing: string[] = []
+  const appId = envValue('META_APP_ID')
+  if (!appId || !/^\d+$/.test(appId)) missing.push('META_APP_ID')
+  if (!appSecret()) missing.push('META_APP_SECRET')
+  const configId = envValue(CONFIG_ENV[purpose])
+  if (!configId || !/^\d+$/.test(configId)) missing.push(CONFIG_ENV[purpose])
+  return missing
 }
 
 export class FacebookLoginError extends Error {

@@ -10,6 +10,7 @@ import {
   exchangeLoginCode,
   extendUserToken,
   facebookLoginClientConfig,
+  facebookLoginMissing,
   isPlausibleLoginCode,
 } from '@/lib/meta/facebook-login'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -28,7 +29,9 @@ export async function GET() {
     return toErrorResponse(err)
   }
   const config = facebookLoginClientConfig('pages')
-  return NextResponse.json(config ? { enabled: true, ...config } : { enabled: false })
+  return NextResponse.json(
+    config ? { enabled: true, ...config } : { enabled: false, missing: facebookLoginMissing('pages') },
+  )
 }
 
 export async function POST(request: Request) {

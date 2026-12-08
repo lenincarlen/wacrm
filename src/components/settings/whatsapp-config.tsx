@@ -105,6 +105,9 @@ export function WhatsAppConfig() {
   const [verifyToken, setVerifyToken] = useState('');
   const [pin, setPin] = useState('');
   const [tokenEdited, setTokenEdited] = useState(false);
+  // Pasting ids and tokens is the advanced path; "Connect with
+  // Facebook" is the normal one. Shown once a number is connected.
+  const [showManual, setShowManual] = useState(false);
   const [verifyEdited, setVerifyEdited] = useState(false);
 
   // Inbound-media mirror (issue #466). Unlike everything else on this
@@ -540,13 +543,15 @@ export function WhatsAppConfig() {
     </div>
   );
 
+  const manualVisible = !!config || showManual;
+
   return (
     <section className="animate-in fade-in-50 duration-200">
       <SettingsPanelHead
         title={t("title")}
         description={t("description")}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className={manualVisible ? "grid gap-6 lg:grid-cols-[1fr_380px]" : "grid gap-6"}>
       {/* Main config form */}
       <div className="space-y-6">
         <WhatsAppEmbeddedSignup
@@ -746,6 +751,18 @@ export function WhatsAppConfig() {
           </Alert>
         )}
 
+        {!manualVisible && (
+          <Button
+            variant="link"
+            className="h-auto p-0 text-xs text-muted-foreground"
+            onClick={() => setShowManual(true)}
+          >
+            {t('showManual')}
+          </Button>
+        )}
+
+        {manualVisible && (
+          <>
         {/* API Credentials */}
         <Card>
           <CardHeader>
@@ -885,6 +902,8 @@ export function WhatsAppConfig() {
             </div>
           </CardContent>
         </Card>
+          </>
+        )}
 
         {/* Attachment retention. Only meaningful once a number is
             connected, since it governs what the webhook does with
@@ -924,6 +943,7 @@ export function WhatsAppConfig() {
         )}
 
         {/* Action Buttons */}
+        {manualVisible && (
         <div className="flex flex-wrap gap-3">
           <Button
             onClick={handleSave}
@@ -978,9 +998,11 @@ export function WhatsAppConfig() {
             </Button>
           )}
         </div>
+        )}
       </div>
 
-      {/* Setup Instructions Sidebar */}
+      {/* Setup Instructions Sidebar (manual setup steps) */}
+      {manualVisible && (
       <div>
         <Card>
           <CardHeader>
@@ -1074,6 +1096,7 @@ export function WhatsAppConfig() {
           </CardContent>
         </Card>
       </div>
+      )}
     </div>
     </section>
   );

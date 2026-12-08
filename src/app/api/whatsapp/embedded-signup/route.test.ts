@@ -20,6 +20,7 @@ vi.mock('@/lib/meta/facebook-login', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   facebookLoginClientConfig: () =>
     h.enabled ? { appId: '123', configId: '456', graphVersion: 'v21.0' } : null,
+  facebookLoginMissing: () => (h.enabled ? [] : ['META_WA_SIGNUP_CONFIG_ID']),
   exchangeLoginCode: h.exchange,
   generateRegistrationPin: () => '424242',
 }))
@@ -56,7 +57,10 @@ describe('/api/whatsapp/embedded-signup', () => {
       graphVersion: 'v21.0',
     })
     h.enabled = false
-    expect(await (await GET()).json()).toEqual({ enabled: false })
+    expect(await (await GET()).json()).toEqual({
+      enabled: false,
+      missing: ['META_WA_SIGNUP_CONFIG_ID'],
+    })
   })
 
   it('exchanges the code and connects the number with a fresh PIN, returned once', async () => {

@@ -1980,7 +1980,7 @@
         "button": "Facebook으로 연결",
         "httpsRequired": "Facebook은 https:// 주소에서만 연결을 허용합니다. 이 버튼을 사용하려면 HTTPS 도메인을 설정하세요.",
         "sdkFailed": "Facebook을 불러오지 못했습니다. 연결 상태나 광고 차단기를 확인하세요.",
-        "manualHint": "직접 설정하시겠어요? 아래 양식에 ID와 토큰을 입력하세요.",
+        "manualHint": "직접 설정하시겠어요? 아래의 “직접 연결”을 사용하세요.",
         "connected": "WhatsApp이 연결되었습니다.",
         "pinTitle": "이 PIN을 저장하세요",
         "pinDescription": "WhatsApp 번호의 2단계 인증 PIN입니다. CRM에 저장되지 않으며 다시 볼 수 없습니다. 번호를 다른 공급자로 옮길 때 필요합니다.",
@@ -1994,7 +1994,8 @@
           "noNumber": "Meta 창에서 번호 선택을 완료하지 않았습니다.",
           "generic": "연결하지 못했습니다. 다시 시도하세요."
         }
-      }
+      },
+      "showManual": "ID와 토큰으로 직접 연결 (고급)"
     },
     "sections": {
       "overview": "개요",
@@ -2334,7 +2335,7 @@
         "invalid_code": "Meta가 유효한 승인을 반환하지 않았습니다. 다시 시도하세요.",
         "code_exchange_failed": "Meta가 승인을 거부했습니다. 다시 시도하세요."
       },
-      "showManual": "페이지 토큰으로 직접 연결",
+      "showManual": "페이지 토큰으로 직접 연결 (고급)",
       "facebook": {
         "title": "Facebook으로 연결",
         "description": "Facebook으로 로그인하고 페이지와 Instagram 계정을 승인한 뒤 연결할 항목을 선택하세요. CRM이 토큰을 저장하고 웹훅을 구독합니다.",
@@ -2530,6 +2531,14 @@
       "saved": "회사 이름을 저장했습니다.",
       "invalid": "1~{max}자 이름을 입력하세요.",
       "saveFailed": "이름을 저장하지 못했습니다. 다시 시도하세요."
+    },
+    "facebookSetup": {
+      "button": "Facebook으로 연결",
+      "pendingTitle": "이 버튼을 활성화하려면 서버 설정이 필요합니다:",
+      "app": "Meta 앱 (ID 및 시크릿)",
+      "loginConfig": "Meta 로그인 구성",
+      "https": "HTTPS 도메인",
+      "guide": "서버 패널(Dokploy)에서 한 번만 설정합니다. 단계는 docs/conectar-facebook.md에 있습니다."
     }
   },
   "SignupPage": {

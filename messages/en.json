@@ -1980,7 +1980,7 @@
         "button": "Connect with Facebook",
         "httpsRequired": "Facebook only allows connecting from an https:// address. Set up a domain with HTTPS to use this button.",
         "sdkFailed": "Couldn't load Facebook. Check your connection or ad blocker.",
-        "manualHint": "Prefer to do it by hand? Use the form below with your IDs and token.",
+        "manualHint": "Prefer to do it by hand? Use “Connect manually” below.",
         "connected": "WhatsApp connected.",
         "pinTitle": "Save this PIN",
         "pinDescription": "It's your WhatsApp number's two-step verification PIN. The CRM doesn't store it and you won't see it again; you'll need it if you ever move the number to another provider.",
@@ -1994,7 +1994,8 @@
           "noNumber": "You didn't finish picking a number in Meta's window.",
           "generic": "Couldn't connect. Please try again."
         }
-      }
+      },
+      "showManual": "Connect manually with IDs and token (advanced)"
     },
     "sections": {
       "overview": "Overview",
@@ -2334,7 +2335,7 @@
         "invalid_code": "Meta didn't return a valid authorization. Please try again.",
         "code_exchange_failed": "Meta rejected the authorization. Please try again."
       },
-      "showManual": "Connect manually with a page token",
+      "showManual": "Connect manually with a page token (advanced)",
       "facebook": {
         "title": "Connect with Facebook",
         "description": "Log in with Facebook, authorize your pages and Instagram accounts, and pick which to connect. The CRM stores the tokens and subscribes the webhooks for you.",
@@ -2530,6 +2531,14 @@
       "saved": "Company name saved.",
       "invalid": "Enter a name between 1 and {max} characters.",
       "saveFailed": "Couldn't save the name. Please try again."
+    },
+    "facebookSetup": {
+      "button": "Connect with Facebook",
+      "pendingTitle": "To enable this button the server still needs:",
+      "app": "Meta app (ID and secret)",
+      "loginConfig": "Meta login configuration",
+      "https": "HTTPS domain",
+      "guide": "This is set up once in the server panel (Dokploy). The steps are in docs/conectar-facebook.md."
     }
   },
   "SignupPage": {

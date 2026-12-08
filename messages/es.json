@@ -1980,7 +1980,7 @@
         "button": "Conectar con Facebook",
         "httpsRequired": "Facebook solo permite conectar desde una dirección https://. Configura un dominio con HTTPS para usar este botón.",
         "sdkFailed": "No se pudo cargar Facebook. Revisa tu conexión o un bloqueador de anuncios.",
-        "manualHint": "¿Prefieres hacerlo a mano? Usa el formulario de abajo con tus IDs y token.",
+        "manualHint": "¿Prefieres hacerlo a mano? Usa «Conectar manualmente» más abajo.",
         "connected": "WhatsApp conectado.",
         "pinTitle": "Guarda este PIN",
         "pinDescription": "Es el PIN de verificación en dos pasos de tu número de WhatsApp. No se guarda en el CRM y no lo volverás a ver; lo necesitarás si algún día cambias el número de proveedor.",
@@ -1994,7 +1994,8 @@
           "noNumber": "No terminaste de elegir un número en la ventana de Meta.",
           "generic": "No se pudo conectar. Inténtalo de nuevo."
         }
-      }
+      },
+      "showManual": "Conectar manualmente con IDs y token (avanzado)"
     },
     "sections": {
       "overview": "Resumen",
@@ -2334,7 +2335,7 @@
         "invalid_code": "Meta no devolvió una autorización válida. Inténtalo de nuevo.",
         "code_exchange_failed": "Meta rechazó la autorización. Inténtalo de nuevo."
       },
-      "showManual": "Conectar a mano con un token de página",
+      "showManual": "Conectar manualmente con un token de página (avanzado)",
       "facebook": {
         "title": "Conectar con Facebook",
         "description": "Inicia sesión con Facebook, autoriza tus páginas y cuentas de Instagram y elige cuáles conectar. El CRM guarda los tokens y suscribe los webhooks por ti.",
@@ -2530,6 +2531,14 @@
       "saved": "Nombre de la empresa guardado.",
       "invalid": "Escribe un nombre de 1 a {max} caracteres.",
       "saveFailed": "No se pudo guardar el nombre. Inténtalo de nuevo."
+    },
+    "facebookSetup": {
+      "button": "Conectar con Facebook",
+      "pendingTitle": "Para activar este botón falta configurar el servidor:",
+      "app": "App de Meta (identificador y clave secreta)",
+      "loginConfig": "Configuración de inicio de sesión de Meta",
+      "https": "Dominio con HTTPS",
+      "guide": "Se configura una sola vez en el panel del servidor (Dokploy). Los pasos están en docs/conectar-facebook.md."
     }
   },
   "SignupPage": {

@@ -138,6 +138,12 @@ longer conversations.
 
 ### Changed
 
+- **Channel connection is "Connect with Facebook" first**, like Kommo or
+  SendPulse. The button for WhatsApp and for Messenger/Instagram is always
+  shown. When the server is missing its Meta app, login configuration or
+  HTTPS, the button is disabled with a checklist of what is missing
+  (setting names only, never values). The manual forms (IDs and tokens)
+  are folded behind "Connect manually (advanced)".
 - The Anthropic provider now uses the official `@anthropic-ai/sdk`, caches
   the system prompt and conversation prefix, and hands the conversation to
   a human when the model declines to answer. On models that support it,

@@ -4,6 +4,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import {
   exchangeLoginCode,
   facebookLoginClientConfig,
+  facebookLoginMissing,
   FacebookLoginError,
   generateRegistrationPin,
   isPlausibleLoginCode,
@@ -28,7 +29,9 @@ export async function GET() {
     return toErrorResponse(err)
   }
   const config = facebookLoginClientConfig('whatsapp')
-  return NextResponse.json(config ? { enabled: true, ...config } : { enabled: false })
+  return NextResponse.json(
+    config ? { enabled: true, ...config } : { enabled: false, missing: facebookLoginMissing('whatsapp') },
+  )
 }
 
 export async function POST(request: Request) {

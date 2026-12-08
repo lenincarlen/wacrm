@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   exchangeLoginCode,
   facebookLoginClientConfig,
+  facebookLoginMissing,
   generateRegistrationPin,
   isPlausibleLoginCode,
 } from './facebook-login'
@@ -30,6 +31,21 @@ describe('facebookLoginClientConfig', () => {
     expect(facebookLoginClientConfig('whatsapp')).toBeNull()
     configure({ META_APP_ID: '123' })
     expect(facebookLoginClientConfig('pages')).toBeNull()
+  })
+})
+
+describe('facebookLoginMissing', () => {
+  it('names each missing server setting, never its value', () => {
+    configure({ META_APP_ID: '', META_APP_SECRET: '', META_WA_SIGNUP_CONFIG_ID: '', META_PAGES_LOGIN_CONFIG_ID: '' })
+    expect(facebookLoginMissing('whatsapp')).toEqual(['META_APP_ID', 'META_APP_SECRET', 'META_WA_SIGNUP_CONFIG_ID'])
+    expect(facebookLoginMissing('pages')).toEqual(['META_APP_ID', 'META_APP_SECRET', 'META_PAGES_LOGIN_CONFIG_ID'])
+  })
+
+  it('flags malformed ids and is empty once configured', () => {
+    configure({ META_APP_ID: 'my-app', META_APP_SECRET: 's', META_PAGES_LOGIN_CONFIG_ID: '789' })
+    expect(facebookLoginMissing('pages')).toEqual(['META_APP_ID'])
+    configure({ META_APP_ID: '123' })
+    expect(facebookLoginMissing('pages')).toEqual([])
   })
 })
 

@@ -25,6 +25,7 @@ import {
   FacebookPagesConnect,
   type FacebookLoginConfig,
 } from "./facebook-pages-connect";
+import { FacebookConnectSetup } from "./facebook-connect-setup";
 
 interface Connection {
   id: string;
@@ -52,6 +53,7 @@ const KNOWN_ERRORS = [
  */
 export function ChannelsConfig() {
   const t = useTranslations("Settings.channels");
+  const tFb = useTranslations("Settings.channels.facebook");
   const tChannels = useTranslations("Channels");
   const { canEditSettings } = useAuth();
 
@@ -225,7 +227,16 @@ export function ChannelsConfig() {
         <FacebookPagesConnect config={fbConfig} onConnected={load} />
       )}
 
-      {canEditSettings && fbEnabled && !showManual && (
+      {canEditSettings && fbConfig && !fbEnabled && fbConfig.missing && (
+        <FacebookConnectSetup
+          title={tFb("title")}
+          description={tFb("description")}
+          missing={fbConfig.missing}
+          configIdName="META_PAGES_LOGIN_CONFIG_ID"
+        />
+      )}
+
+      {canEditSettings && fbConfig && !showManual && (
         <Button
           variant="link"
           className="h-auto p-0 text-xs text-muted-foreground"
@@ -235,7 +246,7 @@ export function ChannelsConfig() {
         </Button>
       )}
 
-      {canEditSettings && (!fbEnabled || showManual) && (
+      {canEditSettings && showManual && (
         <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle className="text-foreground">{t("connectTitle")}</CardTitle>
