@@ -30,6 +30,14 @@ longer conversations.
 
 ### Added
 
+- **Connect WhatsApp with Facebook** (Meta Embedded Signup): a button in
+  Settings → WhatsApp opens Meta's window to pick or create the
+  business, WhatsApp account and number; the CRM registers the number
+  with a fresh PIN (shown once), subscribes it to the webhook and stores
+  the token encrypted. Needs `META_WA_SIGNUP_CONFIG_ID` and HTTPS; see
+  `docs/conectar-facebook.md`. The manual form stays available.
+- The WhatsApp webhook also accepts `META_WEBHOOK_VERIFY_TOKEN` as its
+  verify token, so the app webhook can be set up before any number.
 - **Multichannel inbox.** Messenger and Instagram messages arrive
   through the new `/api/meta/webhook` endpoint (set
   `META_WEBHOOK_VERIFY_TOKEN`) and show up in the inbox with a channel

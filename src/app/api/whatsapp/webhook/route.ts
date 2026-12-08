@@ -172,6 +172,17 @@ export async function GET(request: Request) {
       )
     }
 
+    // Deploy-wide token (also used by /api/meta/webhook). With Embedded
+    // Signup the app's webhook is set up once in the Meta dashboard,
+    // before any number — and its per-account token — exists.
+    const envToken = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim()
+    if (envToken && verifyTokenMatches(envToken, verifyToken)) {
+      return new Response(challenge, {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    }
+
     // Fetch all whatsapp configs to check verify tokens
     const { data: configs, error: configError } = await supabaseAdmin()
       .from('whatsapp_config')

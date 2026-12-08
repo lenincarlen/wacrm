@@ -1969,7 +1969,28 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "embeddedSignup": {
+        "title": "Connect with Facebook",
+        "description": "The easiest way: log in with Facebook and, in Meta's window, pick or create your business, WhatsApp Business account and number. The CRM does the rest.",
+        "button": "Connect with Facebook",
+        "httpsRequired": "Facebook only allows connecting from an https:// address. Set up a domain with HTTPS to use this button.",
+        "sdkFailed": "Couldn't load Facebook. Check your connection or ad blocker.",
+        "manualHint": "Prefer to do it by hand? Use the form below with your IDs and token.",
+        "connected": "WhatsApp connected.",
+        "pinTitle": "Save this PIN",
+        "pinDescription": "It's your WhatsApp number's two-step verification PIN. The CRM doesn't store it and you won't see it again; you'll need it if you ever move the number to another provider.",
+        "copyPin": "Copy PIN",
+        "pinCopied": "PIN copied.",
+        "pinSaved": "I've saved it",
+        "errors": {
+          "not_configured": "Facebook login isn't configured on this server.",
+          "invalid_signup_payload": "Meta didn't return the number details. Please try again.",
+          "code_exchange_failed": "Meta rejected the authorization. Please try again.",
+          "noNumber": "You didn't finish picking a number in Meta's window.",
+          "generic": "Couldn't connect. Please try again."
+        }
+      }
     },
     "sections": {
       "overview": "Overview",

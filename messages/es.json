@@ -1969,7 +1969,28 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "embeddedSignup": {
+        "title": "Conectar con Facebook",
+        "description": "La forma más fácil: inicia sesión con Facebook y, en la ventana de Meta, elige o crea tu negocio, tu cuenta de WhatsApp Business y tu número. El CRM hace el resto.",
+        "button": "Conectar con Facebook",
+        "httpsRequired": "Facebook solo permite conectar desde una dirección https://. Configura un dominio con HTTPS para usar este botón.",
+        "sdkFailed": "No se pudo cargar Facebook. Revisa tu conexión o un bloqueador de anuncios.",
+        "manualHint": "¿Prefieres hacerlo a mano? Usa el formulario de abajo con tus IDs y token.",
+        "connected": "WhatsApp conectado.",
+        "pinTitle": "Guarda este PIN",
+        "pinDescription": "Es el PIN de verificación en dos pasos de tu número de WhatsApp. No se guarda en el CRM y no lo volverás a ver; lo necesitarás si algún día cambias el número de proveedor.",
+        "copyPin": "Copiar PIN",
+        "pinCopied": "PIN copiado.",
+        "pinSaved": "Ya lo guardé",
+        "errors": {
+          "not_configured": "Este servidor no tiene configurado el inicio de sesión con Facebook.",
+          "invalid_signup_payload": "Meta no devolvió los datos del número. Inténtalo de nuevo.",
+          "code_exchange_failed": "Meta rechazó la autorización. Vuelve a intentarlo.",
+          "noNumber": "No terminaste de elegir un número en la ventana de Meta.",
+          "generic": "No se pudo conectar. Inténtalo de nuevo."
+        }
+      }
     },
     "sections": {
       "overview": "Resumen",
