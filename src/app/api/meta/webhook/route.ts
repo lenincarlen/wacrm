@@ -95,6 +95,7 @@ export async function POST(request: Request) {
               channel: message.channel,
               text: message.text,
               interactiveReplyId: message.interactiveReplyId,
+              contentType: message.contentType,
             }),
           )
         },

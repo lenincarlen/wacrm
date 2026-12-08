@@ -105,4 +105,14 @@ describe('max transfer in euros', () => {
       value: { max_transfer_eur: n },
     })
   })
+
+  it('keeps the automatic texts, empty meaning the default', () => {
+    const form = { ...assistantSettingsFromRow({ audio_reply: 'Escríbeme, por favor.' }), optout_reply: '  ' }
+    expect(form.audio_reply).toBe('Escríbeme, por favor.')
+    expect(parseAssistantSettings(form)).toMatchObject({
+      ok: true,
+      value: { audio_reply: 'Escríbeme, por favor.', optout_reply: null, promo_question: null },
+    })
+    expect(parseAssistantSettings({ ...form, media_reply: 'x'.repeat(1001) })).toEqual({ ok: false, error: 'textLength' })
+  })
 })

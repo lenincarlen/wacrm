@@ -15,6 +15,9 @@ const business: PromptBusiness = {
   faq: [{ q: '¿Pagos?', a: 'Tarjeta.' }, { q: ' ', a: 'RESPUESTA-SIN-PREGUNTA' }],
   catalog_url: 'https://wa.me/c/1',
   max_transfer_eur: 2800,
+  promo_question: null,
+  ongoing_reply: null,
+  optout_keywords: ['BAJA', 'STOP'],
 }
 
 const rate = (over: Partial<Rate>): Rate => ({
@@ -119,5 +122,25 @@ describe('historyFromRows', () => {
       },
     ])
     expect(history).toEqual([{ role: 'assistant', content: 'Elige:\n\n1. A\n2. B' }])
+  })
+
+  it('asks about promotions only while the answer is pending, with the account text', () => {
+    const prompt = buildAssistantPrompt(business, turn)
+    expect(prompt).toContain('¿Quieres que te avisemos de promociones por este canal? (Sí o No)')
+    expect(prompt).toContain('escribiendo BAJA')
+    const custom = buildAssistantPrompt({ ...business, promo_question: '¿Te mando ofertas?' }, turn)
+    expect(custom).toContain('"¿Te mando ofertas?"')
+    const answered = buildAssistantPrompt(business, { ...turn, customer: { name: 'Ana', promoConsent: 'no' } })
+    expect(answered).not.toContain('(Sí o No)')
+    expect(answered).toContain('no la vuelvas a hacer')
+  })
+
+  it('tells the AI how to hand over requests and things already in progress', () => {
+    const prompt = buildAssistantPrompt(business, turn)
+    expect(prompt).toContain('completed_requests')
+    expect(prompt).toContain('intent "tramite_en_curso"')
+    expect(prompt).toContain('Perfecto, un asesor revisa tu caso')
+    const custom = buildAssistantPrompt({ ...business, ongoing_reply: 'Lo miramos enseguida.' }, turn)
+    expect(custom).toContain('responde "Lo miramos enseguida."')
   })
 })

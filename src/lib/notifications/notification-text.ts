@@ -7,6 +7,15 @@ export function notificationText(
   names: { actor?: string | null; contact?: string | null },
   t: Translate
 ): { title: string; body: string | undefined } {
+  if (notification.type === 'assistant_request' || notification.type === 'assistant_request_urgent') {
+    // Stored title is data ("#12 · consulta_envio"); body is the bot's summary.
+    return {
+      title: t(notification.type === 'assistant_request_urgent' ? 'requestUrgentTitle' : 'requestTitle', {
+        ref: notification.title,
+      }),
+      body: notification.body,
+    };
+  }
   if (notification.type !== 'conversation_assigned') {
     return { title: notification.title, body: notification.body };
   }

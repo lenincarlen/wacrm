@@ -22,8 +22,10 @@ import {
   assistantSettingsFromRow,
   parseAssistantSettings,
   type AssistantSettingsForm,
+  AUTO_TEXT_FIELDS,
 } from "@/lib/assistant/settings-form";
 import { DEFAULT_CURRENCY_QUOTE, DEFAULT_TRANSFER_QUOTE } from "@/lib/assistant/calc";
+import { ASSISTANT_TEXT_DEFAULTS } from "@/lib/assistant/texts";
 import { invalidateAiAccountStatus } from "@/lib/ai/account-status-cache";
 
 import { AssistantMenusEditor } from "./assistant-menus";
@@ -108,7 +110,11 @@ export function AssistantSettings() {
     </div>
   );
 
-  const area = (key: "tone" | "extra_rules" | "rate_quote_template" | "currency_quote_template", rows: number, hint?: string) => (
+  const area = (
+    key: "tone" | "extra_rules" | "rate_quote_template" | "currency_quote_template" | (typeof AUTO_TEXT_FIELDS)[number],
+    rows: number,
+    hint?: string,
+  ) => (
     <div className="space-y-1.5 sm:col-span-2">
       <Label htmlFor={`as-${key}`}>{t(`fields.${key}`)}</Label>
       <Textarea
@@ -244,6 +250,21 @@ export function AssistantSettings() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             {text("human_pause_hours", { inputMode: "numeric" })}
             {text("optout_keywords")}
+          </CardContent>
+        </Card>
+
+        <Card className="border-border bg-card">
+          <CardHeader>
+            <CardTitle className="text-foreground">{t("autoTitle")}</CardTitle>
+            <CardDescription className="text-muted-foreground">{t("autoDesc")}</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            {AUTO_TEXT_FIELDS.map((key) => (
+              <div key={key} className="contents">
+                {area(key, 2, ASSISTANT_TEXT_DEFAULTS[key])}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground sm:col-span-2">{t("autoHelp")}</p>
           </CardContent>
         </Card>
 

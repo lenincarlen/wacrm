@@ -2387,7 +2387,12 @@
         "catalog_url": "Catalogue link",
         "rate_quote_template": "Transfer rate text",
         "currency_quote_template": "Currency rate text",
-        "calc_note": "Note after a calculation"
+        "calc_note": "Note after a calculation",
+        "promo_question": "Promotions question (after a query is handled)",
+        "optout_reply": "Reply to an opt-out",
+        "audio_reply": "Reply to a voice note",
+        "media_reply": "Reply to a photo or file",
+        "ongoing_reply": "Reply to a procedure already in progress"
       },
       "errors": {
         "timezone": "Invalid time zone. Use a name like Europe/Madrid.",
@@ -2400,7 +2405,8 @@
         "catalogUrl": "The catalogue link must start with https://",
         "maxTransfer": "The per-transfer limit must be an amount greater than 0.",
         "menuRepeat": "Menus in a row must be a whole number between 1 and 10.",
-        "faq": "Each FAQ needs a question and an answer."
+        "faq": "Each FAQ needs a question and an answer.",
+        "textLength": "Each automatic message can be at most 1000 characters."
       },
       "botTitle": "Virtual assistant",
       "botDesc": "When enabled, the assistant answers customers on every channel instead of the AI auto-reply. Menus and rates are answered by the system; for everything else it uses the AI set up in Settings → AI (it must be active). Tone, rules and FAQs make up its instructions.",
@@ -2521,7 +2527,10 @@
           "rateNumbers": "Rate \"{concept}\": numbers must be greater than 0.",
           "ratePair": "Rate \"{concept}\": threshold and special rate go together."
         }
-      }
+      },
+      "autoTitle": "Automatic messages",
+      "autoDesc": "What the assistant says on its own, without the AI. Leave empty to use the suggested text.",
+      "autoHelp": "The opt-out word (for example STOP) always works, even while an agent handles the chat: the proof is saved in Records and the customer gets a confirmation."
     },
     "company": {
       "title": "Company name",
@@ -2637,14 +2646,16 @@
     "unknownActor": "Someone",
     "unknownContact": "a contact",
     "title": "Notifications",
-    "description": "Conversations other teammates assign to you show up here.",
+    "description": "Conversations assigned to you and new requests from the assistant show up here.",
     "markAllRead": "Mark all as read",
     "markReadFailed": "Failed to mark notification as read",
     "markAllFailed": "Failed to mark all as read",
     "retry": "Retry",
     "emptyTitle": "No notifications yet",
-    "emptyDesc": "You'll see an alert here when someone assigns you a conversation.",
-    "unread": "Unread"
+    "emptyDesc": "You'll see an alert here when a conversation is assigned to you or the assistant creates a request.",
+    "unread": "Unread",
+    "requestTitle": "New request {ref}",
+    "requestUrgentTitle": "Urgent request {ref}"
   },
   "Agents": {
     "title": "AI Agents",

@@ -47,6 +47,11 @@ export const IMPORTABLE_ASSISTANT_FIELDS = [
   'currency_quote_template',
   'calc_note',
   'menu_repeat_limit',
+  'promo_question',
+  'optout_reply',
+  'audio_reply',
+  'media_reply',
+  'ongoing_reply',
 ] as const
 
 export interface ImportMenuOption {

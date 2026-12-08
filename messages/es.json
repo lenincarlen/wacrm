@@ -2387,7 +2387,12 @@
         "catalog_url": "Enlace al catálogo",
         "rate_quote_template": "Texto de la tasa de envío",
         "currency_quote_template": "Texto de la tasa de divisas",
-        "calc_note": "Nota después de un cálculo"
+        "calc_note": "Nota después de un cálculo",
+        "promo_question": "Pregunta de promociones (al terminar una consulta)",
+        "optout_reply": "Respuesta a la baja",
+        "audio_reply": "Respuesta a un audio",
+        "media_reply": "Respuesta a una foto o archivo",
+        "ongoing_reply": "Respuesta a un trámite en curso"
       },
       "errors": {
         "timezone": "La zona horaria no es válida. Usa un nombre como Europe/Madrid.",
@@ -2400,7 +2405,8 @@
         "catalogUrl": "El enlace del catálogo debe empezar por https://",
         "maxTransfer": "El límite por envío debe ser un importe mayor que 0.",
         "menuRepeat": "Los menús seguidos deben ser un número entero entre 1 y 10.",
-        "faq": "Cada pregunta frecuente necesita pregunta y respuesta."
+        "faq": "Cada pregunta frecuente necesita pregunta y respuesta.",
+        "textLength": "Cada mensaje automático puede tener como máximo 1000 caracteres."
       },
       "botTitle": "Asistente virtual",
       "botDesc": "Cuando está activado, el asistente atiende a los clientes en todos los canales en lugar de la respuesta automática con IA. Los menús y las tasas los responde el sistema; para el resto usa la IA configurada en Ajustes → IA (debe estar activa). Tono, reglas y preguntas frecuentes forman sus instrucciones.",
@@ -2521,7 +2527,10 @@
           "rateNumbers": "Tasa \"{concept}\": los números deben ser mayores que 0.",
           "ratePair": "Tasa \"{concept}\": el umbral y la tasa especial van juntos."
         }
-      }
+      },
+      "autoTitle": "Mensajes automáticos",
+      "autoDesc": "Lo que el asistente dice por sí solo, sin la IA. Déjalo vacío para usar el texto propuesto.",
+      "autoHelp": "La palabra de baja (por ejemplo BAJA) funciona siempre, también cuando un asesor atiende el chat: se guarda la prueba en Registros y se confirma al cliente."
     },
     "company": {
       "title": "Nombre de la empresa",
@@ -2637,14 +2646,16 @@
     "unknownActor": "Alguien",
     "unknownContact": "un contacto",
     "title": "Notificaciones",
-    "description": "Las conversaciones que otros compañeros te asignan aparecen aquí.",
+    "description": "Las conversaciones que te asignan y las solicitudes nuevas del asistente aparecen aquí.",
     "markAllRead": "Marcar todas como leídas",
     "markReadFailed": "Error al marcar la notificación como leída",
     "markAllFailed": "Error al marcar todas como leídas",
     "retry": "Reintentar",
     "emptyTitle": "Aún no hay notificaciones",
-    "emptyDesc": "Verás una alerta aquí cuando alguien te asigne una conversación.",
-    "unread": "Sin leer"
+    "emptyDesc": "Verás una alerta aquí cuando te asignen una conversación o el asistente cree una solicitud.",
+    "unread": "Sin leer",
+    "requestTitle": "Nueva solicitud {ref}",
+    "requestUrgentTitle": "Solicitud urgente {ref}"
   },
   "Agents": {
     "title": "Agentes de IA",

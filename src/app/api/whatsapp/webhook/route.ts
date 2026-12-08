@@ -944,7 +944,9 @@ async function processMessage(
   // runner did NOT consume (flows win). Awaited inside `after()` (same
   // reason as the webhook dispatch below); `dispatchInboundToBot` owns
   // its eligibility gates + try/catch and never throws.
-  if (!contentConsumed && (inboundText.trim() || interactiveReplyId)) {
+  // Voice notes and files go too: the assistant answers them with a
+  // fixed text (the generic AI auto-reply ignores them).
+  if (!contentConsumed && (inboundText.trim() || interactiveReplyId || contentType !== 'text')) {
     await dispatchInboundToBot({
       accountId,
       conversationId: conversation.id,
@@ -955,6 +957,7 @@ async function processMessage(
       inboundMessageId: message.id,
       text: inboundText,
       interactiveReplyId: interactiveReplyId ?? null,
+      contentType,
     })
   }
 

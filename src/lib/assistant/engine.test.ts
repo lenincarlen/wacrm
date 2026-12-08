@@ -33,7 +33,7 @@ function query(table: string) {
     h.ops.push(op)
     if (op.kind !== 'select') return { data: null, error: null }
     const rows = (h.tables[table] ?? []).filter((r) =>
-      op.filters.every(([f, col, v]) => (f === 'eq' ? r[col] === v : true)),
+      op.filters.every(([f, col, v]) => (f === 'eq' ? r[col] === v : f === 'neq' ? r[col] !== v : true)),
     )
     return { data: rows, error: null }
   }
@@ -42,6 +42,7 @@ function query(table: string) {
     update: (payload: Row) => ((op.kind = 'update'), (op.payload = payload), chain),
     insert: (payload: Row) => ((op.kind = 'insert'), (op.payload = payload), Promise.resolve(result())),
     eq: (col: string, v: unknown) => (op.filters.push(['eq', col, v]), chain),
+    neq: (col: string, v: unknown) => (op.filters.push(['neq', col, v]), chain),
     in: () => chain,
     is: (col: string, v: unknown) => (op.filters.push(['is', col, v]), chain),
     or: () => chain,
@@ -131,6 +132,7 @@ function seed(over: { enabled?: boolean; conv?: Row } = {}) {
     rates: [],
     contacts: [{ id: 'contact', account_id: 'acc', name: null, promo_consent: 'pending' }],
     messages: [{ conversation_id: 'conv', sender_type: 'customer', content_type: 'text', content_text: 'hola' }],
+    assistant_requests: [],
   }
 }
 
@@ -225,6 +227,81 @@ describe('dispatchInboundToBot', () => {
     expect(conv[0]).toMatchObject({ ai_autoreply_disabled: false, bot_paused_until: expect.any(String) })
     expect(conv[1]).toEqual({ assigned_agent_id: 'agent-1' })
     expect(inserts('assistant_errors')[0]).toMatchObject({ kind: 'ai_error', detail: 'provider down', conversation_id: 'conv' })
+    expect(inserts('assistant_requests')[0]).toEqual([
+      expect.objectContaining({ service: 'asesor', conversation_id: 'conv', contact_id: 'contact', channel: 'whatsapp' }),
+    ])
+  })
+
+  it('honours BAJA in any mode: records the proof and confirms, without the AI', async () => {
+    seed({ conv: { ai_autoreply_disabled: true } })
+    h.tables.assistant_configs[0].privacy_version = 'v2'
+    await dispatchInboundToBot({ ...ARGS, text: ' Baja. ' })
+    expect(h.generateRawText).not.toHaveBeenCalled()
+    expect(updates('contacts')[0]).toMatchObject({ promo_consent: 'no', promo_consent_at: expect.any(String) })
+    expect(inserts('consent_events')[0]).toMatchObject({
+      contact_id: 'contact',
+      value: 'no',
+      action: 'opt_out',
+      channel: 'whatsapp',
+      source_text: ' Baja. ',
+      privacy_version: 'v2',
+    })
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: expect.stringContaining('ya no te enviaremos promociones') }),
+    )
+  })
+
+  it('uses the account opt-out words and reply', async () => {
+    Object.assign(h.tables.assistant_configs[0], { optout_keywords: ['NO MAS'], optout_reply: 'Hecho.' })
+    await dispatchInboundToBot({ ...ARGS, text: 'no más' })
+    expect(h.engineSendText).toHaveBeenCalledWith(expect.objectContaining({ text: 'Hecho.' }))
+    expect(inserts('consent_events')).toHaveLength(1)
+  })
+
+  it('answers a voice note with the fixed text, without the AI', async () => {
+    await dispatchInboundToBot({ ...ARGS, text: '', contentType: 'audio' })
+    expect(h.generateRawText).not.toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Solo puedo atender mensajes escritos. ¿Me escribes lo que necesitas?' }),
+    )
+  })
+
+  it('treats a lone document file name as a file, not as text', async () => {
+    h.tables.assistant_configs[0].media_reply = 'Un asesor lo revisa.'
+    await dispatchInboundToBot({ ...ARGS, text: 'factura.pdf', contentType: 'document' })
+    expect(h.generateRawText).not.toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalledWith(expect.objectContaining({ text: 'Un asesor lo revisa.' }))
+  })
+
+  it('stores completed requests and the promotions answer', async () => {
+    h.generateRawText.mockResolvedValue({
+      text: JSON.stringify({
+        reply: 'Un asesor te llama en breve.',
+        handoff: true,
+        promo_consent: 'yes',
+        completed_requests: [
+          { service: 'vuelos', summary: 'Madrid–Tegucigalpa en marzo', priority: 'low', contact_preference: 'call', call_phone: '+34 600 00 00 00' },
+        ],
+      }),
+      usage: null,
+    })
+    await dispatchInboundToBot({ ...ARGS, text: 'sí' })
+    expect(inserts('assistant_requests')[0]).toEqual([
+      expect.objectContaining({ service: 'vuelos', priority: 'low', contact_preference: 'call', call_phone: '34600000000' }),
+    ])
+    expect(inserts('consent_events')[0]).toMatchObject({ value: 'yes', action: 'answer', source_text: 'sí' })
+    expect(updates('contacts')).toContainEqual(expect.objectContaining({ promo_consent: 'yes' }))
+  })
+
+  it('does not open a second request while one is open for the conversation', async () => {
+    h.tables.assistant_requests = [{ account_id: 'acc', conversation_id: 'conv', service: 'asesor', status: 'pending_agent' }]
+    h.generateRawText.mockResolvedValue({ text: JSON.stringify({ reply: 'Te paso con un asesor.', handoff: true }), usage: null })
+    await dispatchInboundToBot(ARGS)
+    expect(inserts('assistant_requests')).toHaveLength(0)
+
+    h.tables.assistant_requests[0].status = 'done'
+    await dispatchInboundToBot(ARGS)
+    expect(inserts('assistant_requests')).toHaveLength(1)
   })
 
   it("isn't limited by the generic auto-reply's per-conversation cap", async () => {

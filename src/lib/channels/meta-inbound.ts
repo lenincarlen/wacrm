@@ -53,6 +53,8 @@ export interface StoredInboundMessage {
   mid: string
   text: string
   interactiveReplyId: string | null
+  /** messages.content_type (text, image, audio, …). */
+  contentType: string
 }
 
 export interface MetaInboundDeps {
@@ -340,6 +342,7 @@ export async function processMetaMessage(
       mid: event.mid,
       text: content.contentText ?? '',
       interactiveReplyId: content.interactiveReplyId,
+      contentType: content.contentType,
     })
   }
 

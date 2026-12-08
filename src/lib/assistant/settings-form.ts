@@ -34,6 +34,12 @@ export interface AssistantSettingsForm {
   currency_quote_template: string
   calc_note: string
   menu_repeat_limit: string
+  // Automatic texts (066)
+  promo_question: string
+  optout_reply: string
+  audio_reply: string
+  media_reply: string
+  ongoing_reply: string
 }
 
 export type AssistantSettingsValue = Omit<
@@ -53,6 +59,7 @@ export type AssistantSettingsError =
   | 'maxTransfer'
   | 'menuRepeat'
   | 'faq'
+  | 'textLength'
 
 const DEFAULTS: AssistantSettingsValue = {
   business_name: null,
@@ -79,7 +86,22 @@ const DEFAULTS: AssistantSettingsValue = {
   currency_quote_template: null,
   calc_note: null,
   menu_repeat_limit: 2,
+  promo_question: null,
+  optout_reply: null,
+  audio_reply: null,
+  media_reply: null,
+  ongoing_reply: null,
 }
+
+/** Texts the assistant sends by itself; DB limit 1000 characters. */
+export const AUTO_TEXT_FIELDS = [
+  'promo_question',
+  'optout_reply',
+  'audio_reply',
+  'media_reply',
+  'ongoing_reply',
+] as const
+export const AUTO_TEXT_MAX = 1000
 
 function faqFromRow(value: unknown): FaqEntry[] {
   if (!Array.isArray(value)) return []
@@ -124,6 +146,11 @@ export function assistantSettingsFromRow(
     currency_quote_template: v.currency_quote_template ?? '',
     calc_note: v.calc_note ?? '',
     menu_repeat_limit: String(v.menu_repeat_limit),
+    promo_question: v.promo_question ?? '',
+    optout_reply: v.optout_reply ?? '',
+    audio_reply: v.audio_reply ?? '',
+    media_reply: v.media_reply ?? '',
+    ongoing_reply: v.ongoing_reply ?? '',
   }
 }
 
@@ -205,6 +232,10 @@ export function parseAssistantSettings(
     faq.push({ q, a })
   }
 
+  if (AUTO_TEXT_FIELDS.some((k) => form[k].trim().length > AUTO_TEXT_MAX)) {
+    return { ok: false, error: 'textLength' }
+  }
+
   return {
     ok: true,
     value: {
@@ -232,6 +263,11 @@ export function parseAssistantSettings(
       currency_quote_template: blank(form.currency_quote_template),
       calc_note: blank(form.calc_note),
       menu_repeat_limit: repeat,
+      promo_question: blank(form.promo_question),
+      optout_reply: blank(form.optout_reply),
+      audio_reply: blank(form.audio_reply),
+      media_reply: blank(form.media_reply),
+      ongoing_reply: blank(form.ongoing_reply),
     },
   }
 }

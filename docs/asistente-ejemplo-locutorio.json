@@ -27,7 +27,12 @@
     "optout_keywords": [
       "BAJA",
       "STOP"
-    ]
+    ],
+    "promo_question": "¿Quieres que te avisemos de promociones por este canal? (Sí o No)",
+    "optout_reply": "Listo, ya no te enviaremos promociones. Si necesitas algo, escríbenos cuando quieras.",
+    "audio_reply": "Solo puedo atender mensajes escritos. ¿Me escribes lo que necesitas?",
+    "media_reply": "No puedo ver fotos ni archivos, pero un asesor podrá revisarlos. ¿Me escribes qué necesitas?",
+    "ongoing_reply": "Perfecto, un asesor revisa tu caso y se pondrá en contacto contigo lo antes posible."
   },
   "menus": [
     {

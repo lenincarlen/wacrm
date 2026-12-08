@@ -7,6 +7,9 @@
 // wait out the batching window, send what the turn decided (texts and
 // menus, on every channel) and store the new state. It owns its
 // try/catch and never throws, like the AI auto-reply.
+//
+// An opt-out keyword ("BAJA") is honoured in every bot mode, even while a
+// person handles the chat: the consent is recorded and confirmed.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -34,6 +37,7 @@ import { loadAssistantHistory } from './history'
 import { parseLastMenu } from './menus'
 import { DEFAULT_HUMAN_PAUSE_HOURS } from './pause'
 import { todayInTimeZone, toNumber } from './rates'
+import { assistantText, inboundMedia, isOptOut, mediaWithoutText } from './texts'
 import { runTurn, type EngineConfig, type Outbound, type TurnPlan } from './turn'
 import type { AssistantMenu, AssistantMenuOption, FaqEntry, PromoConsent, Rate } from './types'
 
@@ -50,6 +54,8 @@ export interface BotDispatchArgs {
   text: string
   /** Id of a tapped button / list row / quick reply, if any. */
   interactiveReplyId?: string | null
+  /** messages.content_type of the inbound (audio, image, …). */
+  contentType?: string | null
 }
 
 type Db = SupabaseClient
@@ -78,7 +84,11 @@ export async function dispatchInboundToBot(args: BotDispatchArgs): Promise<void>
   if (config?.enabled === true) {
     // Taps on buttons that belong to automations or flows are theirs.
     if (replyId && !replyId.startsWith(MENU_REPLY_PREFIX)) return
-    if (!args.text.trim() && !replyId) return
+    if (!replyId && args.text.trim() && isOptOut(args.text, optoutKeywords(config))) {
+      await handleOptOut(args, config)
+      return
+    }
+    if (!args.text.trim() && !replyId && !inboundMedia(args.contentType)) return
     await runAssistant(args, config)
     return
   }
@@ -87,6 +97,13 @@ export async function dispatchInboundToBot(args: BotDispatchArgs): Promise<void>
   if (!replyId && args.text.trim()) {
     await dispatchInboundToAiReply(args)
   }
+}
+
+function optoutKeywords(row: Record<string, unknown>): string[] {
+  const list = Array.isArray(row.optout_keywords)
+    ? (row.optout_keywords as unknown[]).filter((k): k is string => typeof k === 'string' && !!k.trim())
+    : []
+  return list.length ? list : ['BAJA', 'STOP']
 }
 
 function engineConfig(row: Record<string, unknown>): EngineConfig {
@@ -112,7 +129,56 @@ function engineConfig(row: Record<string, unknown>): EngineConfig {
     currency_quote_template: str('currency_quote_template'),
     calc_note: str('calc_note'),
     menu_repeat_limit: repeat,
+    optout_keywords: optoutKeywords(row),
+    promo_question: str('promo_question'),
+    optout_reply: str('optout_reply'),
+    audio_reply: str('audio_reply'),
+    media_reply: str('media_reply'),
+    ongoing_reply: str('ongoing_reply'),
   }
+}
+
+/**
+ * "BAJA": no more promotions for this customer. Recorded as evidence
+ * (consent_events) and confirmed, whoever handles the chat right now.
+ */
+async function handleOptOut(args: BotDispatchArgs, row: Record<string, unknown>): Promise<void> {
+  const db = supabaseAdmin()
+  const channel: Channel = args.channel ?? 'whatsapp'
+  try {
+    await recordConsent(db, args, channel, 'no', 'opt_out', row)
+    await deliver(db, args, channel, [{ kind: 'text', text: assistantText(engineConfig(row), 'optout_reply') }])
+  } catch (err) {
+    console.error('[assistant] opt-out failed:', err)
+    await logAssistantError(db, args.accountId, args.conversationId, 'engine_error', err)
+  }
+}
+
+async function recordConsent(
+  db: Db,
+  args: BotDispatchArgs,
+  channel: Channel,
+  value: 'yes' | 'no',
+  action: 'opt_out' | 'answer',
+  row: Record<string, unknown>,
+): Promise<void> {
+  const now = new Date().toISOString()
+  const { error } = await db
+    .from('contacts')
+    .update({ promo_consent: value, promo_consent_at: now, last_channel: channel })
+    .eq('id', args.contactId)
+    .eq('account_id', args.accountId)
+  if (error) throw new Error(`consent update failed: ${error.message}`)
+  const { error: eventError } = await db.from('consent_events').insert({
+    account_id: args.accountId,
+    contact_id: args.contactId,
+    value,
+    action,
+    channel,
+    source_text: args.text.slice(0, 1000),
+    privacy_version: typeof row.privacy_version === 'string' ? row.privacy_version : null,
+  })
+  if (eventError) throw new Error(`consent event failed: ${eventError.message}`)
 }
 
 async function runAssistant(args: BotDispatchArgs, row: Record<string, unknown>): Promise<void> {
@@ -186,7 +252,11 @@ async function runAssistant(args: BotDispatchArgs, row: Record<string, unknown>)
           awaitingAgent: !!conv.assigned_agent_id,
         },
         customer: { name: contactRow?.name ?? null, promoConsent: contactRow?.promo_consent ?? 'pending' },
-        inbound: { text: args.text, replyId: args.interactiveReplyId ?? null },
+        inbound: {
+          text: mediaWithoutText(args.contentType, args.text) ? '' : args.text,
+          replyId: args.interactiveReplyId ?? null,
+          media: mediaWithoutText(args.contentType, args.text),
+        },
         history,
         knowledge,
       },
@@ -198,7 +268,7 @@ async function runAssistant(args: BotDispatchArgs, row: Record<string, unknown>)
     if (inboundMessageId && (await hasNewerInbound(db, conversationId, inboundMessageId))) return
 
     await deliver(db, args, channel, plan.sends)
-    await persist(db, args, plan, pauseHours, aiConfig)
+    await persist(db, args, channel, plan, pauseHours, aiConfig, row)
   } catch (err) {
     console.error('[assistant] turn failed:', err)
     await logAssistantError(db, accountId, conversationId, 'engine_error', err)
@@ -321,9 +391,11 @@ async function deliverChannel(db: Db, args: BotDispatchArgs, out: Outbound): Pro
 async function persist(
   db: Db,
   args: BotDispatchArgs,
+  channel: Channel,
   plan: TurnPlan,
   pauseHours: number,
   aiConfig: AiConfig | null,
+  row: Record<string, unknown>,
 ): Promise<void> {
   const { accountId, conversationId, contactId } = args
   const patch: Record<string, unknown> = { ...plan.conversation }
@@ -349,7 +421,69 @@ async function persist(
       .is('assigned_agent_id', null)
   }
 
+  try {
+    await saveRequests(db, args, channel, plan)
+  } catch (err) {
+    console.error('[assistant] requests could not be saved:', err)
+    await logAssistantError(db, accountId, conversationId, 'engine_error', err)
+  }
+
+  if (plan.promoConsent) {
+    try {
+      await recordConsent(db, args, channel, plan.promoConsent, 'answer', row)
+    } catch (err) {
+      console.error('[assistant] consent could not be saved:', err)
+      await logAssistantError(db, accountId, conversationId, 'engine_error', err)
+    }
+  }
+
   if (plan.error) await logAssistantError(db, accountId, conversationId, plan.error.kind, plan.error.detail)
+}
+
+/**
+ * Store the turn's requests; each new one notifies the team (trigger in
+ * migration 066). No duplicates: a service that already has an open
+ * request in this conversation is skipped, and the system's own
+ * hand-off request only goes in when nothing is open yet.
+ */
+export async function saveRequests(db: Db, args: BotDispatchArgs, channel: Channel, plan: TurnPlan): Promise<number> {
+  if (plan.requests.length === 0 && !plan.fallbackRequest) return 0
+  const { data: open, error } = await db
+    .from('assistant_requests')
+    .select('service')
+    .eq('account_id', args.accountId)
+    .eq('conversation_id', args.conversationId)
+    .neq('status', 'done')
+  if (error) throw new Error(`open requests lookup failed: ${error.message}`)
+
+  const openServices = new Set(((open ?? []) as { service: string }[]).map((r) => r.service))
+  const toInsert = plan.requests.filter((r) => {
+    if (openServices.has(r.service)) return false
+    openServices.add(r.service)
+    return true
+  })
+  if (plan.requests.length === 0 && plan.fallbackRequest && (open ?? []).length === 0) {
+    toInsert.push(plan.fallbackRequest)
+  }
+  if (toInsert.length === 0) return 0
+
+  const { error: insertError } = await db.from('assistant_requests').insert(
+    toInsert.map((r) => ({
+      account_id: args.accountId,
+      contact_id: args.contactId,
+      conversation_id: args.conversationId,
+      channel,
+      service: r.service,
+      summary: r.summary,
+      data: r.data,
+      priority: r.priority,
+      contact_preference: r.contactPreference,
+      call_phone: r.callPhone,
+      call_slot: r.callSlot,
+    })),
+  )
+  if (insertError) throw new Error(`request insert failed: ${insertError.message}`)
+  return toInsert.length
 }
 
 async function logAssistantError(

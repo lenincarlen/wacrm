@@ -38,8 +38,37 @@ longer conversations.
 > FAQs and rate texts, the last menu sent per conversation, and the
 > `replace_assistant_menus` function used by the import).
 
+> **Migration required:** apply
+> `supabase/migrations/066_assistant_requests_consent.sql` (configurable
+> automatic texts for the assistant, and a notification to the team for
+> every new request).
+
 ### Added
 
+- **Assistant requests reach the team.** Every hand-off leaves a request in
+  Records. These come from the AI's completed requests, or are written by
+  the system when the AI, a menu's agent option, a missing rate or an
+  error hands the chat over without one. The owner, admins and agents get
+  a notification in the bell; high-priority requests are marked urgent.
+  A conversation never gets a second open request for the same service.
+  A hand-off while a request is already open adds nothing.
+- **Things already in progress.** When the customer says something is
+  already under way (an order, an appointment, a file), the assistant
+  answers with a configurable text. It hands over to a person and creates
+  a high-priority request.
+- **Promotions consent.** The assistant asks once, after handling a query,
+  while the answer is pending. The answer is stored on the contact, with
+  proof in Records (date, channel, message, privacy version).
+- **Opt-out (BAJA / STOP).** A message that is just an opt-out word is
+  honoured in every bot mode, even while an agent handles the chat. It is
+  recorded as proof and confirmed to the customer. The words are set in
+  Settings → Assistant.
+- **Voice notes, photos and files.** Without text, they get a fixed reply
+  (no AI) and the customer's menu stays valid. A caption is answered as
+  text.
+- Settings → Assistant → *Automatic messages*: the promotions question and
+  the opt-out, voice-note, file and in-progress replies can be edited.
+  Empty means the suggested text.
 - **Business assistant engine.** With Settings → Assistant switched on,
   the assistant answers on WhatsApp, Messenger and Instagram instead of
   the generic AI auto-reply:

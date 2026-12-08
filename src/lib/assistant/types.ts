@@ -161,6 +161,12 @@ export interface AssistantBlocks {
   currency_quote_template: string | null
   calc_note: string | null
   menu_repeat_limit: number
+  // Texts the assistant sends by itself (066); empty = default.
+  promo_question: string | null
+  optout_reply: string | null
+  audio_reply: string | null
+  media_reply: string | null
+  ongoing_reply: string | null
 }
 
 /** One numbered entry of the last menu sent (conversations.last_menu). */

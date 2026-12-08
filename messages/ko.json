@@ -2387,7 +2387,12 @@
         "catalog_url": "카탈로그 링크",
         "rate_quote_template": "송금 환율 문구",
         "currency_quote_template": "외화 환율 문구",
-        "calc_note": "계산 후 안내 문구"
+        "calc_note": "계산 후 안내 문구",
+        "promo_question": "프로모션 질문 (문의 처리 후)",
+        "optout_reply": "수신 거부 응답",
+        "audio_reply": "음성 메시지 응답",
+        "media_reply": "사진 또는 파일 응답",
+        "ongoing_reply": "진행 중인 절차 응답"
       },
       "errors": {
         "timezone": "유효하지 않은 시간대입니다. Europe/Madrid 같은 이름을 사용하세요.",
@@ -2400,7 +2405,8 @@
         "catalogUrl": "카탈로그 링크는 https://로 시작해야 합니다.",
         "maxTransfer": "1회 송금 한도는 0보다 큰 금액이어야 합니다.",
         "menuRepeat": "연속 메뉴 수는 1에서 10 사이의 정수여야 합니다.",
-        "faq": "자주 묻는 질문마다 질문과 답변이 필요합니다."
+        "faq": "자주 묻는 질문마다 질문과 답변이 필요합니다.",
+        "textLength": "각 자동 메시지는 최대 1000자까지 가능합니다."
       },
       "botTitle": "가상 어시스턴트",
       "botDesc": "켜면 AI 자동 응답 대신 어시스턴트가 모든 채널에서 고객에게 답합니다. 메뉴와 환율은 시스템이 답하고, 나머지는 설정 → AI에서 설정한 AI(활성 상태여야 함)를 사용합니다. 말투, 규칙, 자주 묻는 질문이 지침이 됩니다.",
@@ -2521,7 +2527,10 @@
           "rateNumbers": "환율 \"{concept}\": 숫자는 0보다 커야 합니다.",
           "ratePair": "환율 \"{concept}\": 기준 금액과 특별 환율은 함께 입력해야 합니다."
         }
-      }
+      },
+      "autoTitle": "자동 메시지",
+      "autoDesc": "AI 없이 어시스턴트가 직접 보내는 메시지입니다. 비워 두면 제안 문구를 사용합니다.",
+      "autoHelp": "수신 거부 단어(예: STOP)는 상담원이 채팅을 맡고 있을 때도 항상 작동합니다. 증거가 기록에 저장되고 고객에게 확인 메시지가 전송됩니다."
     },
     "company": {
       "title": "회사 이름",
@@ -2637,14 +2646,16 @@
     "unknownActor": "누군가",
     "unknownContact": "고객",
     "title": "알림",
-    "description": "다른 팀원이 나에게 배정한 대화가 여기에 표시됩니다.",
+    "description": "나에게 배정된 대화와 어시스턴트가 만든 새 요청이 여기에 표시됩니다.",
     "markAllRead": "모두 읽음으로 표시",
     "markReadFailed": "알림을 읽음으로 표시하지 못했습니다",
     "markAllFailed": "모두 읽음으로 표시하지 못했습니다",
     "retry": "다시 시도",
     "emptyTitle": "아직 알림이 없습니다",
-    "emptyDesc": "누군가 대화를 배정하면 여기에 알림이 표시됩니다.",
-    "unread": "읽지 않음"
+    "emptyDesc": "대화가 배정되거나 어시스턴트가 요청을 만들면 여기에 알림이 표시됩니다.",
+    "unread": "읽지 않음",
+    "requestTitle": "새 요청 {ref}",
+    "requestUrgentTitle": "긴급 요청 {ref}"
   },
   "Agents": {
     "title": "AI 에이전트",

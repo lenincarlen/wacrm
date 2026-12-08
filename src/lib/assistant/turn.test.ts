@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { NO_RATE_TEXT } from './calc-apply'
 import { buildMenuItems, menuReplyId, snapshotMenu } from './menus'
+import { DEFAULT_AUDIO_REPLY, DEFAULT_MEDIA_REPLY } from './texts'
 import { DEFAULT_AGENT_TEXT, FALLBACK_TEXT, OFFER_AGENT_TEXT, runTurn, type TurnState } from './turn'
 import type { AssistantMenu, AssistantMenuOption, Rate } from './types'
 
@@ -95,6 +96,12 @@ function state(over: Partial<TurnState> = {}, conv: Partial<TurnState['conversat
       currency_quote_template: null,
       calc_note: 'El importe final, con la comisión, te lo confirmamos en tienda.',
       menu_repeat_limit: 2,
+      optout_keywords: ['BAJA', 'STOP'],
+      promo_question: null,
+      optout_reply: null,
+      audio_reply: null,
+      media_reply: null,
+      ongoing_reply: null,
     },
     menus,
     options,
@@ -287,5 +294,91 @@ describe('failures are safe', () => {
     const plan = await runTurn(state({}, { lastMenu: mainSnapshot, menuRepeatCount: 1 }), { generate: vi.fn(async () => null) })
     expect(plan).toMatchObject({ skip: true, sends: [] })
     expect(plan.conversation).toMatchObject({ last_menu: mainSnapshot, menu_repeat_count: 1 })
+  })
+})
+
+describe('voice notes and files', () => {
+  it('a voice note gets the fixed text and keeps the menu the customer had', async () => {
+    const deps = noAi()
+    const plan = await runTurn(
+      state({ inbound: { text: '', replyId: null, media: 'audio' } }, { lastMenu: mainSnapshot, menuRepeatCount: 1 }),
+      deps,
+    )
+    expect(plan.sends).toEqual([{ kind: 'text', text: DEFAULT_AUDIO_REPLY }])
+    expect(plan.conversation.last_menu).toEqual(mainSnapshot)
+    expect(plan.conversation.menu_repeat_count).toBe(1)
+    expect(plan.handoff).toBe(false)
+  })
+
+  it('a photo uses the account text when there is one', async () => {
+    const s = state({ inbound: { text: '', replyId: null, media: 'file' } })
+    expect((await runTurn(s, noAi())).sends).toEqual([{ kind: 'text', text: DEFAULT_MEDIA_REPLY }])
+    s.config.media_reply = 'Lo revisa un asesor.'
+    expect((await runTurn(s, noAi())).sends).toEqual([{ kind: 'text', text: 'Lo revisa un asesor.' }])
+  })
+
+  it('a photo with a caption is answered as text', async () => {
+    const deps = ai({ reply: 'Vale.' })
+    await runTurn(state({ inbound: { text: '¿esto vale?', replyId: null, media: 'file' } }), deps)
+    expect(deps.generate).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('requests for the team', () => {
+  it('passes on the requests the AI completed and the promotions answer', async () => {
+    const plan = await runTurn(
+      state(),
+      ai({
+        reply: 'Un asesor te escribe.',
+        handoff: true,
+        promo_consent: 'no',
+        completed_requests: [{ service: 'vuelos', summary: 'Vuelo a Honduras', priority: 'low' }],
+      }),
+    )
+    expect(plan.requests).toEqual([expect.objectContaining({ service: 'vuelos', priority: 'low' })])
+    expect(plan.fallbackRequest).toBeNull()
+    expect(plan.promoConsent).toBe('no')
+  })
+
+  it('a hand-off without a request gets one written by the system', async () => {
+    const plan = await runTurn(
+      state({ inbound: { text: 'quiero hablar con alguien', replyId: null } }),
+      ai({ reply: 'Te paso con un asesor.', handoff: true }),
+    )
+    expect(plan.fallbackRequest).toMatchObject({ service: 'asesor', priority: 'medium' })
+    expect(plan.fallbackRequest?.summary).toContain('«quiero hablar con alguien»')
+  })
+
+  it('something already in progress is always a high-priority hand-off', async () => {
+    const plan = await runTurn(
+      state(),
+      ai({ reply: 'Perfecto, un asesor revisa tu caso.', intent: 'tramite_en_curso', handoff: false }),
+    )
+    expect(plan.handoff).toBe(true)
+    expect(plan.fallbackRequest).toMatchObject({ service: 'tramite_en_curso', priority: 'high' })
+
+    const withRequest = await runTurn(
+      state(),
+      ai({
+        reply: 'Perfecto.',
+        intent: 'tramite_en_curso',
+        handoff: true,
+        completed_requests: [{ service: 'documentos', summary: 'Partida pendiente', priority: 'medium' }],
+      }),
+    )
+    expect(withRequest.requests).toEqual([expect.objectContaining({ priority: 'high' })])
+  })
+
+  it('the agent option of a menu leaves a request', async () => {
+    const plan = await runTurn(state({ inbound: { text: '4', replyId: null } }, { lastMenu: mainSnapshot }), noAi())
+    expect(plan.handoff).toBe(true)
+    expect(plan.fallbackRequest).toMatchObject({ service: 'asesor' })
+    expect(plan.fallbackRequest?.summary).toContain('Hablar con un asesor')
+  })
+
+  it('no request when nobody is handed the conversation', async () => {
+    const plan = await runTurn(state(), ai({ reply: 'Hola', send_main_menu: true }))
+    expect(plan.requests).toEqual([])
+    expect(plan.fallbackRequest).toBeNull()
   })
 })

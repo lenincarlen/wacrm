@@ -14,17 +14,24 @@
 //     in a row without a choice, an agent is offered instead.
 // Any failure (provider error, unreadable answer) gives the customer a
 // short safe message and hands the conversation to a person.
+//
+// A voice note or a file without text gets a fixed reply (no AI). Every
+// hand-off leaves a request for the team: the ones the AI completed, or
+// one written by the system when the AI handed off without one. The
+// executor skips a request when the conversation already has an open
+// one for the same thing.
 
 import type { Channel } from '@/lib/channels/types'
 import type { ChatMessage } from '@/lib/ai/types'
 
-import { parseAssistantOutput, type AssistantOutput } from './ai-output'
+import { parseAssistantOutput, type AssistantCompletedRequest, type AssistantOutput } from './ai-output'
 import { DEFAULT_CURRENCY_QUOTE, DEFAULT_TRANSFER_QUOTE, rateTerms, renderRateQuote } from './calc'
 import { applyCalculation, NO_RATE_TEXT } from './calc-apply'
 import { buildMenuItems, resolveMenuChoice, snapshotMenu } from './menus'
 import { renderMenu, type RenderedMenu } from './menu-render'
 import { buildAssistantPrompt, type PromptBusiness } from './prompt'
 import { isRateUsable } from './rates'
+import { assistantText, type AssistantTexts, type InboundMedia } from './texts'
 import type { AssistantMenu, AssistantMenuOption, LastMenu, PromoConsent, Rate } from './types'
 
 /** Said when the AI fails or answers something unreadable. */
@@ -33,8 +40,10 @@ export const FALLBACK_TEXT = 'Disculpa, en un momento te atiende un asesor.'
 export const DEFAULT_AGENT_TEXT = 'Te atenderá un asesor en cuanto esté disponible. Gracias por tu paciencia.'
 /** Offered instead of repeating the menu once more. */
 export const OFFER_AGENT_TEXT = '¿Prefieres que te atienda un asesor? Responde sí o no.'
+/** Intent the AI gives to "I already have something in progress with you". */
+export const ONGOING_INTENT = 'tramite_en_curso'
 
-export interface EngineConfig extends PromptBusiness {
+export interface EngineConfig extends PromptBusiness, AssistantTexts {
   rate_quote_template: string | null
   currency_quote_template: string | null
   calc_note: string | null
@@ -56,7 +65,8 @@ export interface TurnState {
     awaitingAgent: boolean
   }
   customer: { name: string | null; promoConsent: PromoConsent }
-  inbound: { text: string; replyId: string | null }
+  /** media: a voice note or a file sent without any text. */
+  inbound: { text: string; replyId: string | null; media?: InboundMedia | null }
   /** Recent transcript, oldest first, ending with the customer. */
   history: ChatMessage[]
   knowledge: string[]
@@ -80,6 +90,12 @@ export interface TurnPlan {
   handoff: boolean
   /** Hand the conversation to a person (pause the bot) after an error. */
   pauseBot: boolean
+  /** Requests the AI completed (one per service). */
+  requests: AssistantCompletedRequest[]
+  /** Written by the system for a hand-off that has no request. */
+  fallbackRequest: AssistantCompletedRequest | null
+  /** The customer just answered the promotions question. */
+  promoConsent: 'yes' | 'no' | null
   /** The AI's structured answer, when the AI was asked. */
   ai: AssistantOutput | null
   error: { kind: 'ai_error' | 'ai_invalid_output' | 'no_rate'; detail: string } | null
@@ -113,11 +129,42 @@ function basePlan(state: TurnState): TurnPlan {
     },
     contactName: null,
     handoff: false,
+    requests: [],
+    fallbackRequest: null,
+    promoConsent: null,
     pauseBot: false,
     ai: null,
     error: null,
     skip: false,
   }
+}
+
+function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t
+}
+
+/** A request written by the system, for the team to pick up. */
+export function systemRequest(
+  service: string,
+  summary: string,
+  priority: AssistantCompletedRequest['priority'] = 'medium',
+  data: Record<string, unknown> = {},
+): AssistantCompletedRequest {
+  return {
+    service,
+    summary: clip(summary, 300),
+    data,
+    priority,
+    contactPreference: null,
+    callPhone: null,
+    callSlot: null,
+  }
+}
+
+function lastWords(state: TurnState): string {
+  const text = clip(state.inbound.text, 160)
+  return text ? ` Último mensaje: «${text}».` : ''
 }
 
 function quoteFor(state: TurnState, rate: Rate): string | null {
@@ -133,6 +180,16 @@ function quoteFor(state: TurnState, rate: Rate): string | null {
 export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPlan> {
   const plan = basePlan(state)
   const lastMenu = state.conversation.lastMenu
+
+  // A voice note or a file with nothing written: a fixed reply, and the
+  // menu the customer had stays valid.
+  if (state.inbound.media && !state.inbound.text.trim() && !state.inbound.replyId) {
+    const key = state.inbound.media === 'audio' ? 'audio_reply' : 'media_reply'
+    plan.sends.push({ kind: 'text', text: assistantText(state.config, key) })
+    plan.conversation.last_menu = lastMenu
+    plan.conversation.menu_repeat_count = state.conversation.menuRepeatCount
+    return plan
+  }
   const choice = resolveMenuChoice({ text: state.inbound.text, replyId: state.inbound.replyId }, lastMenu)
   let chosenOption: { label: string; topic: string | null } | null = null
 
@@ -149,6 +206,12 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
       }
       plan.sends.push({ kind: 'text', text: NO_RATE_TEXT })
       plan.handoff = true
+      plan.fallbackRequest = systemRequest(
+        rate?.kind === 'currency' ? 'cambio_divisas' : 'envio_dinero',
+        `Pidió la tasa de hoy de ${choice.label} y no hay tasa publicada.`,
+        'medium',
+        { concept: choice.label },
+      )
       plan.error = { kind: 'no_rate', detail: `No usable rate today for "${choice.label}"` }
       return plan
     }
@@ -170,6 +233,7 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
     } else if (option?.action === 'human') {
       plan.sends.push({ kind: 'text', text: option.reply_text?.trim() || DEFAULT_AGENT_TEXT })
       plan.handoff = true
+      plan.fallbackRequest = systemRequest('asesor', `Pidió hablar con un asesor desde el menú («${option.label}»).`)
       plan.conversation.service_in_progress = null
       return plan
     }
@@ -202,7 +266,7 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
   try {
     raw = await deps.generate(systemPrompt, state.history)
   } catch (err) {
-    return failure(plan, 'ai_error', err instanceof Error ? err.message : String(err))
+    return failure(plan, state, 'ai_error', err instanceof Error ? err.message : String(err))
   }
   if (raw === null) {
     plan.skip = true
@@ -212,7 +276,7 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
   }
 
   const ai = parseAssistantOutput(raw)
-  if (!ai) return failure(plan, 'ai_invalid_output', raw.slice(0, 500))
+  if (!ai) return failure(plan, state, 'ai_invalid_output', raw.slice(0, 500))
   plan.ai = ai
 
   let reply = ai.reply
@@ -225,13 +289,35 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
     maxTransferEur: state.config.max_transfer_eur,
     calcNote: state.config.calc_note,
   })
+  let noRate = false
   if (applied.ok) {
     reply = applied.text
   } else {
     reply = NO_RATE_TEXT
     handoff = true
+    noRate = true
     plan.error = { kind: 'no_rate', detail: `Calculation without a usable rate (${applied.reason})` }
   }
+
+  // Something already in progress with the business: always a person,
+  // always high priority.
+  const ongoing = ai.intent === ONGOING_INTENT
+  if (ongoing) handoff = true
+  plan.requests = ongoing
+    ? ai.completedRequests.map((r) => ({ ...r, priority: 'high' as const }))
+    : ai.completedRequests
+  if (handoff && plan.requests.length === 0) {
+    const service = noRate
+      ? 'envio_dinero'
+      : ai.serviceInProgress ?? state.conversation.serviceInProgress ?? (ongoing ? ONGOING_INTENT : 'asesor')
+    const why = noRate
+      ? `Pidió un cálculo de ${ai.calc?.concept ?? 'un envío'} y no hay tasa publicada hoy.`
+      : ongoing
+        ? 'Tiene un trámite en curso y pide que lo revisen.'
+        : 'El asistente pasó la conversación a un asesor.'
+    plan.fallbackRequest = systemRequest(service, `${why}${lastWords(state)}`, ongoing ? 'high' : 'medium', ai.data)
+  }
+  plan.promoConsent = ai.promoConsent
 
   if (reply.trim()) plan.sends.push({ kind: 'text', text: reply.trim() })
 
@@ -257,10 +343,11 @@ export async function runTurn(state: TurnState, deps: TurnDeps): Promise<TurnPla
   return plan
 }
 
-function failure(plan: TurnPlan, kind: 'ai_error' | 'ai_invalid_output', detail: string): TurnPlan {
+function failure(plan: TurnPlan, state: TurnState, kind: 'ai_error' | 'ai_invalid_output', detail: string): TurnPlan {
   plan.sends = [{ kind: 'text', text: FALLBACK_TEXT }]
   plan.handoff = true
   plan.pauseBot = true
+  plan.fallbackRequest = systemRequest('asesor', `El asistente no pudo responder.${lastWords(state)}`)
   plan.error = { kind, detail }
   return plan
 }
