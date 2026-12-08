@@ -13,6 +13,8 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { engineSendChannelText, showChannelTyping } from '@/lib/channels/engine-send'
+import type { Channel } from '@/lib/channels/types'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -26,6 +28,9 @@ interface DispatchArgs {
    *  a typing indicator (which also marks it read) is shown while the
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
+  /** Conversation channel; Messenger / Instagram reply through the
+   *  page's Send API. Defaults to WhatsApp. */
+  channel?: Channel
 }
 
 /**
@@ -43,7 +48,7 @@ interface DispatchArgs {
  *   - the per-conversation reply cap is reached
  *   - there's nothing to reply to
  *
- * The 24h WhatsApp session window is inherently open here — we're
+ * The 24h session window (WhatsApp, Messenger, Instagram) is inherently open here — we're
  * reacting to a customer message that just landed — so no separate
  * window check is needed.
  */
@@ -56,6 +61,7 @@ export async function dispatchInboundToAiReply(
     contactId,
     configOwnerUserId,
     inboundMessageId,
+    channel = 'whatsapp',
   } = args
 
   try {
@@ -127,7 +133,9 @@ export async function dispatchInboundToAiReply(
     // 25 s or when our reply lands, whichever is first, so there's
     // nothing to undo on the handoff / no-text path. Strictly
     // best-effort: a failed indicator must never cost us the reply.
-    if (inboundMessageId) {
+    if (channel !== 'whatsapp') {
+      await showChannelTyping(db, accountId, conversationId)
+    } else if (inboundMessageId) {
       await showTypingIndicator(db, accountId, inboundMessageId)
     }
 
@@ -221,6 +229,17 @@ export async function dispatchInboundToAiReply(
       return
     }
     if (claimed !== true) return
+
+    if (channel !== 'whatsapp') {
+      await engineSendChannelText({
+        db,
+        accountId,
+        conversationId,
+        text,
+        aiGenerated: true,
+      })
+      return
+    }
 
     await engineSendText({
       accountId,

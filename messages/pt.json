@@ -401,6 +401,7 @@
     "composer": {
       "draftHint": "Toque em ✨ para redigir uma resposta com IA — você pode editá-la antes de enviar",
       "sessionExpiredHint": "A sessão de 24 horas expirou. Use um modelo para retomar o contato.",
+      "channelSessionExpiredHint": "A janela de 24 horas foi encerrada. O Messenger e o Instagram só permitem responder até 24 horas após a última mensagem do cliente.",
       "templates": "Modelos",
       "readOnlyPlaceholder": "Somente leitura — visualizadores podem navegar, mas não responder",
       "sessionExpiredPlaceholder": "Sessão expirada - use um modelo",
@@ -1976,6 +1977,7 @@
       "security": "Login e segurança",
       "appearance": "Aparência",
       "whatsapp": "WhatsApp",
+      "channels": "Messenger e Instagram",
       "templates": "Modelos",
       "quick-replies": "Respostas rápidas",
       "fields": "Campos e tags",
@@ -2266,6 +2268,42 @@
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
       "save": "Salvar"
+    },
+    "channels": {
+      "title": "Messenger e Instagram",
+      "description": "Receba e responda mensagens da sua página do Facebook e da sua conta profissional do Instagram na mesma caixa de entrada.",
+      "connectedTitle": "Contas conectadas",
+      "none": "Nenhuma página ou conta do Instagram conectada ainda.",
+      "viaPage": "pela página {page}",
+      "pageId": "ID da página {id}",
+      "disconnect": "Desconectar",
+      "confirmDisconnect": "Sim, desconectar",
+      "cancel": "Cancelar",
+      "disconnected": "Conta desconectada.",
+      "connectTitle": "Conectar uma conta",
+      "connectDesc": "Cole o ID da sua página do Facebook e um token de acesso da página. Em breve haverá um botão \"Conectar com o Facebook\".",
+      "channel": "Canal",
+      "instagramHint": "O Instagram é conectado pela página do Facebook vinculada à sua conta profissional do Instagram.",
+      "pageIdLabel": "ID da página do Facebook",
+      "tokenLabel": "Token de acesso da página",
+      "tokenHint": "Armazenado criptografado e nunca exibido novamente.",
+      "connect": "Conectar",
+      "connected": "{channel} conectado.",
+      "connectedNotSubscribed": "Conta salva, mas a Meta não inscreveu a página no webhook. Verifique as permissões do token e conecte novamente.",
+      "webhookTitle": "Webhook da Meta",
+      "webhookDesc": "No seu app da Meta, inscreva os webhooks \"page\" e \"instagram\" nesta URL, usando o valor de META_WEBHOOK_VERIFY_TOKEN como token de verificação. A Meta exige HTTPS.",
+      "webhookUrl": "URL do webhook",
+      "copy": "Copiar",
+      "copied": "URL copiada.",
+      "errors": {
+        "invalid_channel": "Escolha Messenger ou Instagram.",
+        "invalid_page_id": "O ID da página deve conter apenas números.",
+        "missing_token": "Cole um token de acesso válido.",
+        "invalid_token": "A Meta rejeitou o token ou o ID da página. Verifique se é um token dessa página.",
+        "no_instagram_account": "Esta página não tem uma conta profissional do Instagram vinculada.",
+        "already_connected_elsewhere": "Esta conta já está conectada a outro espaço de trabalho.",
+        "generic": "Algo deu errado. Tente novamente."
+      }
     }
   },
   "SignupPage": {

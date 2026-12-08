@@ -1312,6 +1312,7 @@ export function MessageThread({
         onSendMedia={handleSendMedia}
         onSendInteractive={handleSendInteractive}
         onOpenTemplates={handleOpenTemplates}
+        templatesAvailable={channel === "whatsapp"}
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
       />

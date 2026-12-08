@@ -7,9 +7,8 @@
 //   insert → first-inbound claim → unread bump → reopen → public
 //   webhook events.
 //
-// Not here yet: Flows, automations and broadcasts stay WhatsApp-only;
-// the AI auto-reply is wired in through `onMessageStored` once
-// outbound sending exists for these channels.
+// Not here: Flows, automations and broadcasts stay WhatsApp-only. The
+// AI auto-reply runs through `onMessageStored` (see the webhook route).
 // ============================================================
 
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -25,9 +24,12 @@ import {
 } from './meta-graph'
 import {
   toInboundContent,
+  type MetaDeliveryEvent,
   type MetaMessageEvent,
+  type MetaReadEvent,
   type MetaWebhookEvent,
 } from './meta-webhook'
+import { statusesAdvanceableTo } from '@/lib/whatsapp/message-status'
 import type { MetaSocialChannel } from './types'
 
 export interface ChannelConnection {
@@ -196,7 +198,22 @@ async function findOrCreateConversation(
 ): Promise<{ conversation: Row; created: boolean } | null> {
   const existing = await findConversation(db, connection.account_id, contactId, channel)
   if (existing === undefined) return null
-  if (existing) return { conversation: existing, created: false }
+  if (existing) {
+    // Keep replies going out through the page the customer last wrote
+    // to (migration 063); also backfills threads from before 063.
+    if (existing.channel_connection_id !== connection.id) {
+      const { error } = await db
+        .from('conversations')
+        .update({ channel_connection_id: connection.id })
+        .eq('id', existing.id)
+      if (error) {
+        console.error('[meta-webhook] connection link failed:', error.message)
+      } else {
+        existing.channel_connection_id = connection.id
+      }
+    }
+    return { conversation: existing, created: false }
+  }
 
   const { data, error } = await db
     .from('conversations')
@@ -205,6 +222,7 @@ async function findOrCreateConversation(
       user_id: connection.user_id,
       contact_id: contactId,
       channel,
+      channel_connection_id: connection.id,
     })
     .select()
     .single()
@@ -342,6 +360,41 @@ export async function processMetaMessage(
  * read/delivery receipts are ignored until outbound sending lands.
  * Never throws — one bad event must not drop the rest of the batch.
  */
+/**
+ * Delivery / read receipts for our outbound messages. Messenger reports
+ * a watermark (everything sent up to then), Instagram the read mid.
+ * Statuses only move forward (sent → delivered → read). Never creates
+ * contacts or conversations.
+ */
+export async function processMetaReceipt(
+  db: SupabaseClient,
+  connection: ChannelConnection,
+  event: MetaReadEvent | MetaDeliveryEvent,
+): Promise<void> {
+  const status = event.kind === 'read' ? 'read' : 'delivered'
+  const mids = event.kind === 'read' ? (event.mid ? [event.mid] : []) : event.mids
+  if (mids.length === 0 && event.watermarkMs === null) return
+
+  const contact = await findContact(db, connection.account_id, event.channel, event.senderId)
+  if (!contact) return
+  const conversation = await findConversation(db, connection.account_id, contact.id, event.channel)
+  if (!conversation) return
+
+  let query = db
+    .from('messages')
+    .update({ status })
+    .eq('conversation_id', conversation.id)
+    .in('sender_type', ['agent', 'bot'])
+    .in('status', statusesAdvanceableTo(status))
+  query =
+    mids.length > 0
+      ? query.in('message_id', mids)
+      : query.lte('created_at', new Date(event.watermarkMs!).toISOString())
+
+  const { error } = await query
+  if (error) console.error('[meta-webhook] receipt update failed:', error.message)
+}
+
 export async function processMetaWebhookEvents(
   events: MetaWebhookEvent[],
   deps: MetaInboundDeps,
@@ -349,7 +402,6 @@ export async function processMetaWebhookEvents(
   const connections = new Map<string, ChannelConnection | null>()
 
   for (const event of events) {
-    if (event.kind !== 'message') continue
     try {
       const key = `${event.channel}:${event.recipientId}`
       if (!connections.has(key)) {
@@ -357,12 +409,18 @@ export async function processMetaWebhookEvents(
       }
       const connection = connections.get(key)
       if (!connection) {
-        console.warn(
-          `[meta-webhook] no connected ${event.channel} channel for ${event.recipientId}; message ${event.mid} skipped`,
-        )
+        if (event.kind === 'message') {
+          console.warn(
+            `[meta-webhook] no connected ${event.channel} channel for ${event.recipientId}; message ${event.mid} skipped`,
+          )
+        }
         continue
       }
-      await processMetaMessage(deps, connection, event)
+      if (event.kind === 'message') {
+        await processMetaMessage(deps, connection, event)
+      } else {
+        await processMetaReceipt(deps.db, connection, event)
+      }
     } catch (err) {
       console.error('[meta-webhook] event processing failed:', err)
     }

@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  engineSendChannelText: vi.fn(),
+  showChannelTyping: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
@@ -28,6 +30,10 @@ vi.mock('./generate', () => ({ generateReply: h.generateReply }))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
   loadAccountMetaCredentials: h.loadAccountMetaCredentials,
+}))
+vi.mock('@/lib/channels/engine-send', () => ({
+  engineSendChannelText: h.engineSendChannelText,
+  showChannelTyping: h.showChannelTyping,
 }))
 vi.mock('@/lib/whatsapp/meta-api', () => ({
   sendTypingIndicator: h.sendTypingIndicator,
@@ -136,6 +142,8 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.engineSendChannelText.mockReset().mockResolvedValue({ message_id: 'm_out' })
+  h.showChannelTyping.mockReset().mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -176,6 +184,30 @@ describe('dispatchInboundToAiReply — batching consecutive messages', () => {
     vi.stubEnv('AI_REPLY_DEBOUNCE_MS', '8000')
     await dispatchInboundToAiReply({ ...ARGS, inboundMessageId: undefined })
     expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('dispatchInboundToAiReply — Messenger / Instagram', () => {
+  it('replies through the page with typing, not through WhatsApp', async () => {
+    h.state.latestInbound = [{ message_id: 'm_in' }]
+    h.engineSendText.mockClear()
+    h.sendTypingIndicator.mockClear()
+    await dispatchInboundToAiReply({
+      ...ARGS,
+      inboundMessageId: 'm_in',
+      channel: 'instagram',
+    })
+    expect(h.showChannelTyping).toHaveBeenCalledWith(expect.anything(), 'acct-1', 'conv-1')
+    expect(h.engineSendChannelText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accountId: 'acct-1',
+        conversationId: 'conv-1',
+        text: 'Hello!',
+        aiGenerated: true,
+      }),
+    )
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
   })
 })
 

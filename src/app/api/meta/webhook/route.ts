@@ -17,6 +17,7 @@ import { NextResponse, after } from 'next/server'
 import { supabaseAdmin } from '@/lib/channels/admin-client'
 import { fetchMetaUserProfile } from '@/lib/channels/meta-graph'
 import { processMetaWebhookEvents } from '@/lib/channels/meta-inbound'
+import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { parseMetaWebhook } from '@/lib/channels/meta-webhook'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
@@ -75,12 +76,28 @@ export async function POST(request: Request) {
   const events = parseMetaWebhook(body)
   if (events.length > 0) {
     after(async () => {
+      // AI replies wait out the batching debounce, so run them side by
+      // side instead of holding up the rest of this delivery's events.
+      const aiReplies: Promise<void>[] = []
       await processMetaWebhookEvents(events, {
         db: supabaseAdmin(),
         decryptToken: decrypt,
         fetchProfile: fetchMetaUserProfile,
         dispatchEvent: dispatchWebhookEvent,
+        onMessageStored: async (message) => {
+          aiReplies.push(
+            dispatchInboundToAiReply({
+              accountId: message.accountId,
+              conversationId: message.conversationId,
+              contactId: message.contactId,
+              configOwnerUserId: message.connection.user_id,
+              inboundMessageId: message.mid,
+              channel: message.channel,
+            }),
+          )
+        },
       })
+      await Promise.all(aiReplies)
     })
   }
 

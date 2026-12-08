@@ -213,7 +213,8 @@ function sendPathDb(
   templateRows: unknown[],
   captured: CapturedWrites,
   contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' },
-  conversationExtra: Record<string, unknown> = {}
+  conversationExtra: Record<string, unknown> = {},
+  connections: unknown[] = []
 ): SupabaseClient {
   const conversation = {
     id: 'cv-1',
@@ -231,6 +232,7 @@ function sendPathDb(
       const builder: Record<string, unknown> = {
         select: () => builder,
         eq: () => builder,
+        limit: () => builder,
         insert: (row: Record<string, unknown>) => {
           if (table === 'messages') captured.message = row;
           return builder;
@@ -253,7 +255,12 @@ function sendPathDb(
         // Bare-await result — only message_templates is read this way.
         then: (resolve: (r: { data: unknown[]; error: null }) => unknown) =>
           resolve({
-            data: table === 'message_templates' ? templateRows : [],
+            data:
+              table === 'message_templates'
+                ? templateRows
+                : table === 'channel_connections'
+                  ? connections
+                  : [],
             error: null,
           }),
       };
@@ -533,19 +540,116 @@ describe('sendMessageToConversation — statuses that beat the insert', () => {
   });
 });
 
-describe('sendMessageToConversation — channel guard (migration 062)', () => {
-  it('refuses a Messenger / Instagram conversation before touching WhatsApp', async () => {
-    for (const channel of ['messenger', 'instagram']) {
-      const captured: CapturedWrites = {};
-      await expect(
-        sendMessageToConversation(
-          sendPathDb([], captured, { id: 'ct-ig', phone: '', instagram_igsid: 'IGSID' }, { channel }),
-          'acct-1',
-          { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola' }
-        )
-      ).rejects.toMatchObject({ code: 'channel_not_supported', status: 400 });
-      expect(captured.message).toBeUndefined();
-    }
+describe('sendMessageToConversation — Messenger / Instagram', () => {
+  const PAGE = { id: 'conn-1', page_id: 'PAGE1', access_token: 'page-token' };
+
+  function mockGraph(responses: Array<Record<string, unknown>>) {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)) });
+      const json = responses[Math.min(calls.length - 1, responses.length - 1)];
+      return new Response(JSON.stringify(json), { status: json.error ? 400 : 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    return calls;
+  }
+
+  it('sends a Messenger text through the page and stores the mid', async () => {
+    const calls = mockGraph([{ recipient_id: 'PSID', message_id: 'm_out' }]);
+    const captured: CapturedWrites = {};
+    const result = await sendMessageToConversation(
+      sendPathDb([], captured, { id: 'ct-m', phone: '', messenger_psid: 'PSID' }, { channel: 'messenger' }, [PAGE]),
+      'acct-1',
+      { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola', replyToMessageId: 'x' }
+    );
+    vi.unstubAllGlobals();
+
+    expect(result.whatsappMessageId).toBe('m_out');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toContain('/PAGE1/messages');
+    expect(calls[0].body).toEqual({
+      recipient: { id: 'PSID' },
+      messaging_type: 'RESPONSE',
+      message: { text: 'Hola' },
+    });
+    expect(captured.message).toMatchObject({
+      content_text: 'Hola',
+      message_id: 'm_out',
+      sender_type: 'agent',
+      reply_to_message_id: null,
+    });
+  });
+
+  it('turns a menu into Instagram quick replies', async () => {
+    const calls = mockGraph([{ message_id: 'ig_out' }]);
+    const captured: CapturedWrites = {};
+    await sendMessageToConversation(
+      sendPathDb([], captured, { id: 'ct-ig', phone: '', instagram_igsid: 'IGSID' }, { channel: 'instagram' }, [PAGE]),
+      'acct-1',
+      {
+        conversationId: 'cv-1',
+        messageType: 'interactive',
+        interactivePayload: {
+          kind: 'buttons',
+          body: '¿Qué necesitas?',
+          buttons: [
+            { id: 'rates', title: 'Tarifas' },
+            { id: 'agent', title: 'Hablar con un agente' },
+          ],
+        },
+      }
+    );
+    vi.unstubAllGlobals();
+
+    expect(calls[0].body).toEqual({
+      recipient: { id: 'IGSID' },
+      message: {
+        text: '¿Qué necesitas?',
+        quick_replies: [
+          { content_type: 'text', title: 'Tarifas', payload: 'rates' },
+          { content_type: 'text', title: 'Hablar con un agente', payload: 'agent' },
+        ],
+      },
+    });
+    expect(captured.message?.content_type).toBe('interactive');
+  });
+
+  it('refuses templates on Messenger / Instagram', async () => {
+    const captured: CapturedWrites = {};
+    await expect(
+      sendMessageToConversation(
+        sendPathDb([], captured, { id: 'ct-m', phone: '', messenger_psid: 'PSID' }, { channel: 'messenger' }, [PAGE]),
+        'acct-1',
+        { conversationId: 'cv-1', messageType: 'template', templateName: 'hello' }
+      )
+    ).rejects.toMatchObject({ code: 'channel_not_supported', status: 400 });
+    expect(captured.message).toBeUndefined();
+  });
+
+  it('reports a missing page connection', async () => {
+    const captured: CapturedWrites = {};
+    await expect(
+      sendMessageToConversation(
+        sendPathDb([], captured, { id: 'ct-m', phone: '', messenger_psid: 'PSID' }, { channel: 'messenger' }, []),
+        'acct-1',
+        { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola' }
+      )
+    ).rejects.toMatchObject({ code: 'channel_not_configured' });
+    expect(captured.message).toBeUndefined();
+  });
+
+  it('maps the 24-hour window error', async () => {
+    mockGraph([{ error: { message: 'outside window', code: 10, error_subcode: 2018278 } }]);
+    const captured: CapturedWrites = {};
+    await expect(
+      sendMessageToConversation(
+        sendPathDb([], captured, { id: 'ct-m', phone: '', messenger_psid: 'PSID' }, { channel: 'messenger' }, [PAGE]),
+        'acct-1',
+        { conversationId: 'cv-1', messageType: 'text', contentText: 'Hola' }
+      )
+    ).rejects.toMatchObject({ code: 'outside_window', status: 400 });
+    vi.unstubAllGlobals();
+    expect(captured.message).toBeUndefined();
   });
 
   it('still sends on WhatsApp conversations, with or without the column', async () => {

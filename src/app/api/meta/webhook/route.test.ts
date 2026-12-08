@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const h = vi.hoisted(() => ({
   afterCallbacks: [] as (() => Promise<void> | void)[],
   processMetaWebhookEvents: vi.fn(async () => {}),
+  dispatchInboundToAiReply: vi.fn(async () => {}),
+}))
+
+vi.mock('@/lib/ai/auto-reply', () => ({
+  dispatchInboundToAiReply: h.dispatchInboundToAiReply,
 }))
 
 vi.mock('next/server', () => ({
@@ -54,6 +59,7 @@ const MESSAGE_BODY = JSON.stringify({
 beforeEach(() => {
   h.afterCallbacks.length = 0
   h.processMetaWebhookEvents.mockClear()
+  h.dispatchInboundToAiReply.mockClear()
   vi.stubEnv('META_APP_SECRET', SECRET)
   vi.stubEnv('META_WEBHOOK_VERIFY_TOKEN', 'verify-me')
 })
@@ -106,6 +112,37 @@ describe('POST /api/meta/webhook', () => {
     ]
     expect(events).toMatchObject([{ kind: 'message', mid: 'm_1' }])
     expect(deps.db).toEqual({ fake: 'db' })
+  })
+
+  it('hands each stored message to the AI auto-reply on its channel', async () => {
+    h.processMetaWebhookEvents.mockImplementationOnce((async (
+      _events: unknown,
+      deps: { onMessageStored: (m: unknown) => Promise<void> },
+    ) => {
+      await deps.onMessageStored({
+        connection: { user_id: 'owner-1' },
+        accountId: 'acc-1',
+        contactId: 'c-1',
+        conversationId: 'conv-1',
+        channel: 'instagram',
+        messageId: 'row-1',
+        mid: 'm_1',
+        text: 'Hola',
+        interactiveReplyId: null,
+      })
+    }) as never)
+
+    await POST(post(MESSAGE_BODY, sign(MESSAGE_BODY)))
+    await h.afterCallbacks[0]()
+
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledWith({
+      accountId: 'acc-1',
+      conversationId: 'conv-1',
+      contactId: 'c-1',
+      configOwnerUserId: 'owner-1',
+      inboundMessageId: 'm_1',
+      channel: 'instagram',
+    })
   })
 
   it('rejects a bad or missing signature without processing', async () => {

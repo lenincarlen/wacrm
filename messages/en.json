@@ -401,6 +401,7 @@
     "composer": {
       "draftHint": "Tap the ✨ to draft a reply with AI — you can edit it before sending",
       "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
+      "channelSessionExpiredHint": "24-hour window closed. Messenger and Instagram only allow replies within 24 hours of the customer's last message.",
       "templates": "Templates",
       "readOnlyPlaceholder": "Read-only — viewers can browse but not reply",
       "sessionExpiredPlaceholder": "Session expired - use a template",
@@ -1976,6 +1977,7 @@
       "security": "Login & security",
       "appearance": "Appearance",
       "whatsapp": "WhatsApp",
+      "channels": "Messenger & Instagram",
       "templates": "Templates",
       "quick-replies": "Quick replies",
       "fields": "Fields & tags",
@@ -2266,6 +2268,42 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "channels": {
+      "title": "Messenger & Instagram",
+      "description": "Receive and answer messages from your Facebook page and Instagram professional account in the same inbox.",
+      "connectedTitle": "Connected accounts",
+      "none": "No page or Instagram account connected yet.",
+      "viaPage": "via page {page}",
+      "pageId": "Page ID {id}",
+      "disconnect": "Disconnect",
+      "confirmDisconnect": "Yes, disconnect",
+      "cancel": "Cancel",
+      "disconnected": "Account disconnected.",
+      "connectTitle": "Connect an account",
+      "connectDesc": "Paste your Facebook page ID and a page access token. A \"Connect with Facebook\" button is coming soon.",
+      "channel": "Channel",
+      "instagramHint": "Instagram connects through the Facebook page linked to your Instagram professional account.",
+      "pageIdLabel": "Facebook page ID",
+      "tokenLabel": "Page access token",
+      "tokenHint": "Stored encrypted and never shown again.",
+      "connect": "Connect",
+      "connected": "{channel} connected.",
+      "connectedNotSubscribed": "Account saved, but Meta did not subscribe the page to the webhook. Check the token's permissions and connect again.",
+      "webhookTitle": "Meta webhook",
+      "webhookDesc": "In your Meta app, subscribe the \"page\" and \"instagram\" webhooks to this URL, using the value of META_WEBHOOK_VERIFY_TOKEN as the verify token. Meta requires HTTPS.",
+      "webhookUrl": "Webhook URL",
+      "copy": "Copy",
+      "copied": "URL copied.",
+      "errors": {
+        "invalid_channel": "Choose Messenger or Instagram.",
+        "invalid_page_id": "The page ID must contain only digits.",
+        "missing_token": "Paste a valid access token.",
+        "invalid_token": "Meta rejected the token or page ID. Make sure it is a token for that page.",
+        "no_instagram_account": "This page has no linked Instagram professional account.",
+        "already_connected_elsewhere": "This account is already connected to another workspace.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "SignupPage": {

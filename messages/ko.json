@@ -401,6 +401,7 @@
     "composer": {
       "draftHint": "✨를 눌러 AI로 답장 초안을 작성하세요 — 보내기 전에 수정할 수 있습니다",
       "sessionExpiredHint": "24시간 세션이 만료되었습니다. 다시 연결하려면 템플릿을 사용하세요.",
+      "channelSessionExpiredHint": "24시간 창이 닫혔습니다. Messenger와 Instagram은 고객의 마지막 메시지 후 24시간 이내에만 답장할 수 있습니다.",
       "templates": "템플릿",
       "readOnlyPlaceholder": "읽기 전용 — 뷰어는 열람만 가능하고 답장할 수 없습니다",
       "sessionExpiredPlaceholder": "세션 만료 - 템플릿을 사용하세요",
@@ -1976,6 +1977,7 @@
       "security": "로그인 & 보안",
       "appearance": "화면 설정",
       "whatsapp": "WhatsApp",
+      "channels": "Messenger 및 Instagram",
       "templates": "템플릿",
       "quick-replies": "빠른 답장",
       "fields": "필드 & 태그",
@@ -2266,6 +2268,42 @@
       "textPlaceholder": "삽입할 메시지 텍스트",
       "cancel": "취소",
       "save": "저장"
+    },
+    "channels": {
+      "title": "Messenger 및 Instagram",
+      "description": "Facebook 페이지와 Instagram 프로페셔널 계정의 메시지를 같은 받은편지함에서 받고 답장하세요.",
+      "connectedTitle": "연결된 계정",
+      "none": "아직 연결된 페이지나 Instagram 계정이 없습니다.",
+      "viaPage": "{page} 페이지를 통해",
+      "pageId": "페이지 ID {id}",
+      "disconnect": "연결 해제",
+      "confirmDisconnect": "예, 연결 해제",
+      "cancel": "취소",
+      "disconnected": "계정 연결이 해제되었습니다.",
+      "connectTitle": "계정 연결",
+      "connectDesc": "Facebook 페이지 ID와 페이지 액세스 토큰을 붙여넣으세요. \"Facebook으로 연결\" 버튼이 곧 제공됩니다.",
+      "channel": "채널",
+      "instagramHint": "Instagram은 Instagram 프로페셔널 계정에 연결된 Facebook 페이지를 통해 연결됩니다.",
+      "pageIdLabel": "Facebook 페이지 ID",
+      "tokenLabel": "페이지 액세스 토큰",
+      "tokenHint": "암호화되어 저장되며 다시 표시되지 않습니다.",
+      "connect": "연결",
+      "connected": "{channel} 연결됨.",
+      "connectedNotSubscribed": "계정은 저장되었지만 Meta가 페이지를 웹훅에 구독하지 않았습니다. 토큰 권한을 확인하고 다시 연결하세요.",
+      "webhookTitle": "Meta 웹훅",
+      "webhookDesc": "Meta 앱에서 \"page\" 및 \"instagram\" 웹훅을 이 URL로 구독하고, 확인 토큰으로 META_WEBHOOK_VERIFY_TOKEN 값을 사용하세요. Meta는 HTTPS를 요구합니다.",
+      "webhookUrl": "웹훅 URL",
+      "copy": "복사",
+      "copied": "URL이 복사되었습니다.",
+      "errors": {
+        "invalid_channel": "Messenger 또는 Instagram을 선택하세요.",
+        "invalid_page_id": "페이지 ID는 숫자만 포함해야 합니다.",
+        "missing_token": "유효한 액세스 토큰을 붙여넣으세요.",
+        "invalid_token": "Meta가 토큰 또는 페이지 ID를 거부했습니다. 해당 페이지의 토큰인지 확인하세요.",
+        "no_instagram_account": "이 페이지에 연결된 Instagram 프로페셔널 계정이 없습니다.",
+        "already_connected_elsewhere": "이 계정은 이미 다른 워크스페이스에 연결되어 있습니다.",
+        "generic": "문제가 발생했습니다. 다시 시도하세요."
+      }
     }
   },
   "SignupPage": {

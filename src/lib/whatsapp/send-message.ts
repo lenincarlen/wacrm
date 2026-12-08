@@ -43,7 +43,17 @@ import {
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
-import { conversationChannel } from '@/lib/channels/types';
+import { conversationChannel, type MetaSocialChannel } from '@/lib/channels/types';
+import {
+  buildMetaMessages,
+  loadSendConnection,
+  metaRecipientId,
+  MetaSendError,
+  sendMetaMessages,
+  MetaUnsupportedError,
+  type MetaMessagePayload,
+  type MetaOutboundParams,
+} from '@/lib/channels/meta-send';
 import {
   resolveTemplateRow,
   templateBodyParams,
@@ -237,15 +247,33 @@ export async function sendMessageToConversation(
     throw new SendMessageError('not_found', 'Conversation not found', 404);
   }
 
-  // This sender only speaks WhatsApp. Messenger / Instagram threads
-  // (migration 062) have no phone or BSUID to send to, so refuse them
-  // clearly instead of failing on the contact's empty phone below.
-  if (conversationChannel(conversation) !== 'whatsapp') {
-    throw new SendMessageError(
-      'channel_not_supported',
-      `Sending on ${conversationChannel(conversation)} is not available yet`,
-      400
-    );
+  // Messenger / Instagram (migration 062) go through the page's Send
+  // API instead of the WhatsApp number.
+  const channel = conversationChannel(conversation);
+  if (channel !== 'whatsapp') {
+    const mid = await sendOnMetaChannel(db, accountId, conversation, channel, {
+      messageType,
+      contentText,
+      mediaUrl,
+      interactivePayload,
+    });
+    return persistSentMessage(db, accountId, {
+      conversationId,
+      contactId: conversation.contact?.id,
+      providerMessageId: mid,
+      messageType,
+      persistedText:
+        messageType === 'interactive'
+          ? interactivePayload!.body
+          : (contentText ?? null),
+      mediaUrl: mediaUrl || null,
+      templateName: null,
+      interactivePayload,
+      // Quoting isn't sent on these channels, so don't store an
+      // (unvalidated) reply link either.
+      replyToMessageId: null,
+      senderId,
+    });
   }
 
   const contact = conversation.contact;
@@ -489,6 +517,59 @@ export async function sendMessageToConversation(
           )
         : (contentText ?? null);
 
+  return persistSentMessage(db, accountId, {
+    conversationId,
+    contactId: contact.id,
+    providerMessageId: waMessageId,
+    messageType,
+    persistedText,
+    mediaUrl:
+      messageType === 'template'
+        ? templateHeaderMediaUrl(templateRow, templateMessageParams)
+        : mediaUrl || null,
+    templateName: templateName || null,
+    interactivePayload,
+    replyToMessageId,
+    senderId,
+  });
+}
+
+interface PersistSentArgs {
+  conversationId: string;
+  contactId: string | undefined;
+  /** Meta's id for the sent message (wamid or Messenger/IG mid). */
+  providerMessageId: string;
+  messageType: string;
+  persistedText: string | null;
+  mediaUrl: string | null;
+  templateName: string | null;
+  interactivePayload?: InteractiveMessagePayload | null;
+  replyToMessageId?: string | null;
+  senderId?: string | null;
+}
+
+/**
+ * Persist an agent message Meta accepted, bump the conversation, and
+ * pause the contact's active Flow run (the agent stepped in).
+ */
+async function persistSentMessage(
+  db: SupabaseClient,
+  accountId: string,
+  args: PersistSentArgs
+): Promise<SendMessageResult> {
+  const {
+    conversationId,
+    contactId,
+    providerMessageId,
+    messageType,
+    persistedText,
+    mediaUrl,
+    templateName,
+    interactivePayload,
+    replyToMessageId,
+    senderId,
+  } = args;
+
   const { data: messageRecord, error: msgError } = await db
     .from('messages')
     .insert({
@@ -497,14 +578,11 @@ export async function sendMessageToConversation(
       sender_id: senderId ?? null,
       content_type: messageType,
       content_text: persistedText,
-      media_url:
-        messageType === 'template'
-          ? templateHeaderMediaUrl(templateRow, templateMessageParams)
-          : mediaUrl || null,
-      template_name: templateName || null,
+      media_url: mediaUrl,
+      template_name: templateName,
       interactive_payload:
         messageType === 'interactive' ? interactivePayload : null,
-      message_id: waMessageId,
+      message_id: providerMessageId,
       status: 'sent',
       reply_to_message_id: replyToMessageId || null,
     })
@@ -520,7 +598,7 @@ export async function sendMessageToConversation(
     );
   }
 
-  await applyPendingMessageStatuses(supabaseAdmin(), accountId, waMessageId);
+  await applyPendingMessageStatuses(supabaseAdmin(), accountId, providerMessageId);
 
   const lastMessageText =
     messageType === 'interactive'
@@ -536,6 +614,10 @@ export async function sendMessageToConversation(
     })
     .eq('id', conversationId);
 
+  if (!contactId) {
+    return { messageId: messageRecord.id, whatsappMessageId: providerMessageId };
+  }
+
   // Pause any active Flow run for this contact — the agent stepping in
   // is the strongest "yield, human is here" signal. Best-effort.
   try {
@@ -547,7 +629,7 @@ export async function sendMessageToConversation(
         end_reason: 'agent_replied',
       })
       .eq('account_id', accountId)
-      .eq('contact_id', contact.id)
+      .eq('contact_id', contactId)
       .eq('status', 'active');
     if (pauseErr) {
       console.error('[flows] pause-on-agent-send failed:', pauseErr.message);
@@ -559,5 +641,74 @@ export async function sendMessageToConversation(
     );
   }
 
-  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+  return { messageId: messageRecord.id, whatsappMessageId: providerMessageId };
+}
+
+/**
+ * Send on Messenger / Instagram through the conversation's page
+ * connection. Returns Meta's mid for the (first) message sent.
+ */
+async function sendOnMetaChannel(
+  db: SupabaseClient,
+  accountId: string,
+  conversation: {
+    channel_connection_id?: string | null;
+    contact?: { messenger_psid?: string | null; instagram_igsid?: string | null } | null;
+  },
+  channel: MetaSocialChannel,
+  params: MetaOutboundParams
+): Promise<string> {
+  let messages: MetaMessagePayload[];
+  try {
+    messages = buildMetaMessages(channel, params);
+  } catch (err) {
+    if (err instanceof MetaUnsupportedError) {
+      throw new SendMessageError('channel_not_supported', err.message, 400);
+    }
+    throw err;
+  }
+
+  const recipientId = metaRecipientId(channel, conversation.contact);
+  if (!recipientId) {
+    throw new SendMessageError(
+      'bad_request',
+      `Contact has no ${channel} id`,
+      400
+    );
+  }
+
+  const connection = await loadSendConnection(
+    db,
+    accountId,
+    channel,
+    conversation.channel_connection_id
+  );
+  if (!connection) {
+    throw new SendMessageError(
+      'channel_not_configured',
+      `No connected ${channel} account. Connect it in Settings → Channels.`,
+      400
+    );
+  }
+
+  try {
+    return await sendMetaMessages({
+      channel,
+      pageId: connection.page_id,
+      accessToken: decrypt(connection.access_token),
+      recipientId,
+      messages,
+    });
+  } catch (err) {
+    if (err instanceof MetaSendError && err.outsideWindow) {
+      throw new SendMessageError(
+        'outside_window',
+        'The customer last wrote more than 24 hours ago; Meta only allows replies within 24 hours.',
+        400
+      );
+    }
+    const message = err instanceof Error ? err.message : 'Unknown Meta API error';
+    console.error(`[send-message] ${channel} send failed:`, message);
+    throw new SendMessageError('meta_error', `Meta API error: ${message}`, 502);
+  }
 }

@@ -78,6 +78,8 @@ function fakeDb(seed: Record<string, Row[]> = {}) {
       update: (patch: Row) => ((op = 'update'), (payload = patch), b),
       eq: (col: string, val: unknown) => (filters.push((r) => r[col] === val), b),
       is: (col: string, val: unknown) => (filters.push((r) => (r[col] ?? null) === val), b),
+      in: (col: string, vals: unknown[]) => (filters.push((r) => vals.includes(r[col])), b),
+      lte: (col: string, val: string) => (filters.push((r) => String(r[col]) <= val), b),
       order: (col: string, o?: { ascending?: boolean }) => ((order = { col, asc: o?.ascending !== false }), b),
       limit: (n: number) => ((limit = n), b),
       single: () => ((mode = 'single'), b),
@@ -163,7 +165,11 @@ describe('processMetaWebhookEvents', () => {
     })
 
     expect(tables.conversations).toHaveLength(1)
-    expect(tables.conversations[0]).toMatchObject({ channel: 'messenger', contact_id: tables.contacts[0].id })
+    expect(tables.conversations[0]).toMatchObject({
+      channel: 'messenger',
+      contact_id: tables.contacts[0].id,
+      channel_connection_id: 'conn-m',
+    })
 
     expect(tables.messages).toHaveLength(1)
     expect(tables.messages[0]).toMatchObject({
@@ -308,11 +314,63 @@ describe('processMetaWebhookEvents', () => {
     await processMetaWebhookEvents(messengerText('m_9', 'Sigo esperando'), deps)
 
     expect(tables.conversations[0].status).toBe('open')
+    // Pre-063 thread gets linked to the page it arrived through.
+    expect(tables.conversations[0].channel_connection_id).toBe('conn-m')
     expect(tables.messages[0].conversation_id).toBe('conv-1')
     expect(deps.fetchProfile).not.toHaveBeenCalled()
   })
 
-  it('ignores read and delivery receipts for now', async () => {
+  it('applies Messenger read watermarks and Instagram delivery mids to our messages only', async () => {
+    const { db, tables } = fakeDb({
+      channel_connections: CONNECTIONS,
+      contacts: [
+        { id: 'c-1', account_id: 'acc-1', messenger_psid: 'PSID_1', phone: '' },
+        { id: 'c-2', account_id: 'acc-1', instagram_igsid: 'IGSID_1', phone: '' },
+      ],
+      conversations: [
+        { id: 'conv-m', account_id: 'acc-1', contact_id: 'c-1', channel: 'messenger', created_at: '1' },
+        { id: 'conv-ig', account_id: 'acc-1', contact_id: 'c-2', channel: 'instagram', created_at: '1' },
+      ],
+      messages: [
+        { id: 'a', conversation_id: 'conv-m', sender_type: 'agent', status: 'sent', message_id: 'm_a', created_at: '2026-01-01T00:00:00.000Z' },
+        { id: 'b', conversation_id: 'conv-m', sender_type: 'bot', status: 'delivered', message_id: 'm_b', created_at: '2026-01-01T00:00:01.000Z' },
+        { id: 'late', conversation_id: 'conv-m', sender_type: 'agent', status: 'sent', message_id: 'm_late', created_at: '2026-01-02T00:00:00.000Z' },
+        { id: 'cust', conversation_id: 'conv-m', sender_type: 'customer', status: 'delivered', message_id: 'm_c', created_at: '2026-01-01T00:00:00.000Z' },
+        { id: 'ig', conversation_id: 'conv-ig', sender_type: 'agent', status: 'sent', message_id: 'm_ig', created_at: '2026-01-01T00:00:00.000Z' },
+        { id: 'failed', conversation_id: 'conv-ig', sender_type: 'agent', status: 'failed', message_id: 'm_f', created_at: '2026-01-01T00:00:00.000Z' },
+      ],
+    })
+    const deps = makeDeps(db)
+    const watermark = Date.parse('2026-01-01T12:00:00.000Z')
+
+    await processMetaWebhookEvents(
+      [
+        ...parseMetaWebhook({
+          object: 'page',
+          entry: [{ id: 'PAGE_1', messaging: [{ sender: { id: 'PSID_1' }, recipient: { id: 'PAGE_1' }, timestamp: watermark, read: { watermark } }] }],
+        }),
+        ...parseMetaWebhook({
+          object: 'instagram',
+          entry: [{ id: 'IG_1', messaging: [{ sender: { id: 'IGSID_1' }, recipient: { id: 'IG_1' }, timestamp: 1, delivery: { mids: ['m_ig', 'm_f'] } }] }],
+        }),
+      ],
+      deps,
+    )
+
+    const status = Object.fromEntries(tables.messages.map((m) => [m.id, m.status]))
+    expect(status).toEqual({
+      a: 'read',
+      b: 'read',
+      late: 'sent',
+      cust: 'delivered',
+      ig: 'delivered',
+      failed: 'failed',
+    })
+    expect(tables.contacts).toHaveLength(2)
+    expect(deps.dispatchEvent).not.toHaveBeenCalled()
+  })
+
+  it('ignores receipts from unknown senders without creating anything', async () => {
     const { db, tables } = fakeDb({ channel_connections: CONNECTIONS })
     const deps = makeDeps(db)
 
@@ -325,6 +383,6 @@ describe('processMetaWebhookEvents', () => {
     )
 
     expect(tables.contacts).toHaveLength(0)
-    expect(deps.dispatchEvent).not.toHaveBeenCalled()
+    expect(tables.conversations).toHaveLength(0)
   })
 })

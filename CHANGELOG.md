@@ -24,13 +24,27 @@ longer conversations.
 > the `channel_connections` table; existing conversations become
 > `whatsapp`).
 
+> **Migration required:** apply
+> `supabase/migrations/063_conversation_channel_connection.sql` (links each
+> Messenger/Instagram conversation to the page it arrived through).
+
 ### Added
 
-- **Multichannel inbox (base).** Messenger and Instagram messages arrive
+- **Multichannel inbox.** Messenger and Instagram messages arrive
   through the new `/api/meta/webhook` endpoint (set
   `META_WEBHOOK_VERIFY_TOKEN`) and show up in the inbox with a channel
-  badge and a channel filter. Replying on those channels comes in a
-  later update.
+  badge and a channel filter.
+- **Reply on Messenger and Instagram** from the inbox: text, images,
+  video, audio, documents and menus (sent as quick replies, up to 13
+  options). Delivered/read ticks update from Meta's receipts. Templates
+  stay WhatsApp-only; outside the 24-hour window the composer explains
+  that Meta doesn't allow a reply.
+- **AI auto-reply on every channel**, with the same rules, batching and
+  handoff as on WhatsApp.
+- **Settings → Messenger & Instagram**: connect a Facebook page or its
+  Instagram professional account with the page ID and a page access
+  token (stored encrypted); the page is subscribed to the webhook
+  automatically.
 - **Message batching for auto-reply.** After an inbound message the bot
   waits `AI_REPLY_DEBOUNCE_MS` (default 8 s, max 15 s, 0 disables); if the
   customer keeps typing, only the newest message is answered, covering the
