@@ -3407,5 +3407,98 @@
       "openChat": "Abrir chat",
       "markReviewed": "Marcar revisado"
     }
+  },
+  "Legal": {
+    "companyFallback": "o titular deste serviço",
+    "updated": "Última atualização: {date}",
+    "contactEmail": "Você também pode nos escrever em {email}.",
+    "privacy": {
+      "title": "Política de privacidade",
+      "intro": "Esta política explica como {company} trata os dados pessoais das pessoas que lhe escrevem pelo WhatsApp, Facebook Messenger e Instagram, e dos usuários do seu sistema de atendimento.",
+      "controller": {
+        "title": "Controlador",
+        "body": "{company} é o controlador dos dados descritos nesta política."
+      },
+      "data": {
+        "title": "Quais dados tratamos",
+        "body": "De quem nos escreve: o nome e a foto de perfil exibidos pela plataforma, o número de telefone ou identificador da conta, o conteúdo das mensagens (texto, áudios, imagens e documentos) e os dados informados ao solicitar um serviço.\n\nDos usuários internos do sistema: nome, e-mail e atividade dentro do sistema."
+      },
+      "purposes": {
+        "title": "Para que os usamos",
+        "body": "Para responder dúvidas, gerenciar as solicitações de serviços, acompanhar o atendimento e, somente se a pessoa aceitar, enviar promoções.\n\nParte das respostas é redigida por um assistente automático com inteligência artificial. Você pode pedir para falar com uma pessoa a qualquer momento."
+      },
+      "meta": {
+        "title": "Dados recebidos da Meta",
+        "body": "As mensagens chegam pelas APIs oficiais da Meta (WhatsApp Business, Messenger e Instagram). Usamos esses dados apenas para atender a conversa: não os vendemos nem os usamos para publicidade de terceiros."
+      },
+      "sharing": {
+        "title": "Com quem os compartilhamos",
+        "body": "Somente com os fornecedores que tornam o serviço possível: a Meta (mensagens), o provedor do servidor onde os dados ficam hospedados e o provedor de inteligência artificial que processa o texto das mensagens para redigir respostas. Nenhum deles pode usá-los para fins próprios. Não os repassamos a mais ninguém, salvo obrigação legal."
+      },
+      "retention": {
+        "title": "Por quanto tempo os guardamos",
+        "body": "Enquanto durar a relação de atendimento e pelo tempo exigido pelas obrigações legais. Depois, são excluídos."
+      },
+      "promotions": {
+        "title": "Promoções",
+        "body": "Só enviamos promoções a quem aceitou recebê-las. Para deixar de recebê-las, basta escrever BAJA na conversa."
+      },
+      "deletion": {
+        "title": "Como pedir a exclusão dos seus dados",
+        "body": "Escreva “excluir meus dados” na mesma conversa do WhatsApp, Messenger ou Instagram. Excluiremos seus dados e mensagens em no máximo 30 dias e confirmaremos para você, exceto o que a lei nos obrigar a manter.\n\nVocê também pode remover o acesso nas configurações da sua conta do Facebook ou Instagram, em “Apps e sites”."
+      },
+      "rights": {
+        "title": "Seus direitos",
+        "body": "Você pode acessar, corrigir ou excluir seus dados, opor-se ao tratamento ou limitá-lo, pedir a portabilidade e retirar seu consentimento quando quiser. Se achar que não respeitamos seus direitos, pode reclamar à autoridade de proteção de dados competente."
+      },
+      "security": {
+        "title": "Segurança",
+        "body": "Os dados ficam em servidores de acesso restrito, trafegam por conexões criptografadas (HTTPS) e as credenciais das plataformas são guardadas criptografadas."
+      },
+      "contact": {
+        "title": "Contato",
+        "body": "Para qualquer dúvida sobre privacidade, escreva-nos pelos mesmos canais de atendimento."
+      }
+    },
+    "terms": {
+      "title": "Termos de uso",
+      "intro": "Estes termos regulam o uso dos canais de atendimento de {company} no WhatsApp, Facebook Messenger e Instagram e do seu sistema de atendimento.",
+      "service": {
+        "title": "O serviço",
+        "body": "Por estes canais respondemos dúvidas e damos informações sobre os serviços de {company}, com um assistente automático e com atendentes."
+      },
+      "assistant": {
+        "title": "Assistente automático",
+        "body": "Algumas respostas são geradas por inteligência artificial e podem conter erros. As informações do assistente (tarifas, câmbio, horários) são indicativas: vale o que um atendente confirma ao realizar a operação. Você pode pedir para falar com uma pessoa a qualquer momento."
+      },
+      "requests": {
+        "title": "Solicitações",
+        "body": "Uma solicitação enviada pelo chat não é uma operação realizada. O serviço é prestado quando concluído com um atendente e conforme as condições de cada serviço."
+      },
+      "acceptableUse": {
+        "title": "Uso aceitável",
+        "body": "Não envie conteúdo ilegal, ofensivo ou enganoso, nem dados de outras pessoas sem permissão. Podemos deixar de atender conversas que descumpram estes termos."
+      },
+      "availability": {
+        "title": "Disponibilidade",
+        "body": "Procuramos manter os canais sempre funcionando, mas eles dependem de plataformas de terceiros como a Meta e podem sofrer interrupções."
+      },
+      "liability": {
+        "title": "Responsabilidade",
+        "body": "Na medida permitida pela lei, {company} não responde por danos causados por interrupções das plataformas de mensagens nem pelo uso de informações indicativas sem confirmá-las com um atendente."
+      },
+      "privacy": {
+        "title": "Privacidade",
+        "body": "O tratamento dos seus dados é explicado na <link>política de privacidade</link>."
+      },
+      "changes": {
+        "title": "Alterações",
+        "body": "Podemos atualizar estes termos. A versão em vigor é sempre a publicada nesta página."
+      },
+      "contact": {
+        "title": "Contato",
+        "body": "Para qualquer dúvida sobre estes termos, escreva-nos pelos mesmos canais de atendimento."
+      }
+    }
   }
 }

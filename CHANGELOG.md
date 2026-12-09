@@ -45,6 +45,11 @@ longer conversations.
 
 ### Added
 
+- Public legal pages for the Meta app review: `/privacidad` (privacy
+  policy, with a `#eliminar-datos` section usable as the data deletion
+  instructions URL) and `/terminos` (terms of use), in es/en/pt/ko. They
+  name the company from Settings → Overview and show `LEGAL_CONTACT_EMAIL`
+  when set.
 - **Assistant requests reach the team.** Every hand-off leaves a request in
   Records. These come from the AI's completed requests, or are written by
   the system when the AI, a menu's agent option, a missing rate or an
