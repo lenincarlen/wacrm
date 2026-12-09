@@ -4,6 +4,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/channels/admin-client'
 import { openPageSelection } from '@/lib/channels/facebook-pages'
 import { saveChannelConnection } from '@/lib/channels/save-connection'
+import { ensureAppWebhooks } from '@/lib/meta/app-webhooks'
 import type { MetaSocialChannel } from '@/lib/channels/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
@@ -52,6 +53,11 @@ export async function POST(request: Request) {
   const choices = parseChoices(body?.choices)
   if (!choices) return NextResponse.json({ error: 'invalid_choices' }, { status: 400 })
 
+  // Point the app's page / Instagram webhooks at this deploy first.
+  const webhooks = await ensureAppWebhooks(
+    choices.map((c) => (c.channel === 'messenger' ? 'page' : 'instagram')),
+  )
+
   const db = supabaseAdmin()
   const results = []
   for (const choice of choices) {
@@ -72,5 +78,5 @@ export async function POST(request: Request) {
     )
   }
 
-  return NextResponse.json({ results })
+  return NextResponse.json({ results, app_webhooks: webhooks })
 }

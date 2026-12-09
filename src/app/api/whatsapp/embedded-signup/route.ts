@@ -9,6 +9,7 @@ import {
   generateRegistrationPin,
   isPlausibleLoginCode,
 } from '@/lib/meta/facebook-login'
+import { ensureAppWebhooks } from '@/lib/meta/app-webhooks'
 import { saveWhatsAppConnection } from '@/lib/whatsapp/connect-number'
 import { isNumericMetaId } from '@/lib/whatsapp/waba-pairing'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -72,6 +73,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'code_exchange_failed' }, { status: 400 })
   }
 
+  // Point the app's WhatsApp webhook at this deploy before the WABA is
+  // subscribed to the app, so inbound messages start arriving at once.
+  const webhooks = await ensureAppWebhooks(['whatsapp'])
+
   const pin = generateRegistrationPin()
   const res = await saveWhatsAppConnection(
     { supabase: ctx.supabase, accountId: ctx.accountId, userId: ctx.userId },
@@ -82,8 +87,9 @@ export async function POST(request: Request) {
   // two-step verification PIN — the admin needs it to move the number
   // later. It is not stored anywhere.
   const json = (await res.json()) as Record<string, unknown>
+  const withWebhook = { ...json, app_webhook: webhooks.whatsapp }
   return NextResponse.json(
-    json.registered === true ? { ...json, registration_pin: pin } : json,
+    json.registered === true ? { ...withWebhook, registration_pin: pin } : withWebhook,
     { status: res.status },
   )
 }

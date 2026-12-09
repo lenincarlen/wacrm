@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   enabled: true,
   exchange: vi.fn(async () => 'biz-token'),
   save: vi.fn(),
+  webhooks: vi.fn(),
 }))
 
 vi.mock('@/lib/auth/account', () => ({
@@ -26,6 +27,7 @@ vi.mock('@/lib/meta/facebook-login', async (importOriginal) => ({
 }))
 
 vi.mock('@/lib/whatsapp/connect-number', () => ({ saveWhatsAppConnection: h.save }))
+vi.mock('@/lib/meta/app-webhooks', () => ({ ensureAppWebhooks: h.webhooks }))
 
 import { GET, POST } from './route'
 
@@ -43,6 +45,7 @@ beforeEach(() => {
   h.role = 'admin'
   h.enabled = true
   h.exchange.mockClear()
+  h.webhooks.mockReset().mockResolvedValue({ whatsapp: 'ok' })
   h.save.mockReset().mockResolvedValue(
     NextResponse.json({ success: true, saved: true, registered: true }),
   )
@@ -71,7 +74,12 @@ describe('/api/whatsapp/embedded-signup', () => {
       { supabase: { db: true }, accountId: 'acc-1', userId: 'user-1' },
       { phone_number_id: '1111111111', waba_id: '2222222222', access_token: 'biz-token', pin: '424242' },
     )
-    expect(await res.json()).toMatchObject({ success: true, registration_pin: '424242' })
+    expect(h.webhooks).toHaveBeenCalledWith(['whatsapp'])
+    expect(await res.json()).toMatchObject({
+      success: true,
+      registration_pin: '424242',
+      app_webhook: 'ok',
+    })
   })
 
   it('does not reveal the PIN when registration failed', async () => {

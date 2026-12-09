@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
   save: vi.fn(),
+  webhooks: vi.fn(),
 }))
 
 vi.mock('@/lib/auth/account', () => ({
@@ -10,6 +11,7 @@ vi.mock('@/lib/auth/account', () => ({
 }))
 vi.mock('@/lib/channels/admin-client', () => ({ supabaseAdmin: () => ({ fake: 'db' }) }))
 vi.mock('@/lib/channels/save-connection', () => ({ saveChannelConnection: h.save }))
+vi.mock('@/lib/meta/app-webhooks', () => ({ ensureAppWebhooks: h.webhooks }))
 
 import { sealPageSelection } from '@/lib/channels/facebook-pages'
 import { POST } from './route'
@@ -26,6 +28,7 @@ function post(body: unknown) {
 
 beforeEach(() => {
   h.save.mockReset().mockResolvedValue({ ok: true, created: true, connection: {}, subscribed: true })
+  h.webhooks.mockReset().mockResolvedValue({ page: 'ok', instagram: 'ok' })
 })
 
 describe('/api/channels/facebook-login/connect', () => {
@@ -48,7 +51,9 @@ describe('/api/channels/facebook-login/connect', () => {
         { page_id: '111', channel: 'instagram', ok: true, subscribed: true },
         { page_id: '999', channel: 'messenger', ok: false, error: 'unknown_page' },
       ],
+      app_webhooks: { page: 'ok', instagram: 'ok' },
     })
+    expect(h.webhooks).toHaveBeenCalledWith(['page', 'instagram', 'page'])
     expect(h.save).toHaveBeenCalledTimes(2)
     expect(h.save).toHaveBeenCalledWith(
       { fake: 'db' },
