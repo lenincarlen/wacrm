@@ -208,6 +208,10 @@ number.
 
 ### Fixed
 
+- "Connect with Facebook" for pages / Instagram no longer fails when the
+  Login configuration issues a system-user token (it can't be extended and
+  never expires, so it is used as is).
+
 - **Duplicate chats for a single contact.** An inbound message could
   create a second conversation for a contact under a race (Meta retries a
   delivery, or a batch fans out to concurrent runs). Once two existed,

@@ -65,6 +65,14 @@ describe('/api/channels/facebook-login', () => {
     expect(openPageSelection(json.selection, 'acc-1')?.[0].accessToken).toBe('page-tok')
   })
 
+  it('keeps a system-user token that cannot be extended', async () => {
+    h.extend.mockRejectedValueOnce(new Error('Invalid OAuth access token'))
+    const res = await POST(post({ code: 'AQB-code-123' }))
+    expect(res.status).toBe(200)
+    expect(h.list).toHaveBeenCalledWith('short')
+    expect((await res.json()).pages).toHaveLength(1)
+  })
+
   it('reports failures without details', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     h.list.mockRejectedValueOnce(new Error('Invalid OAuth token'))

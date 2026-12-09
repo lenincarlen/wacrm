@@ -57,7 +57,9 @@ export async function POST(request: Request) {
   let pages
   try {
     const shortLived = await exchangeLoginCode(body.code)
-    const userToken = await extendUserToken(shortLived)
+    // A configuration with a system-user token returns one that never
+    // expires and can't be exchanged; keep it as is when that fails.
+    const userToken = await extendUserToken(shortLived).catch(() => shortLived)
     pages = await listManagedPages(userToken)
   } catch (err) {
     console.error(
