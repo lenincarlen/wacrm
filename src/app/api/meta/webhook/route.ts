@@ -5,7 +5,8 @@
 // subscriptions. WhatsApp keeps its own route (/api/whatsapp/webhook).
 //
 //   GET  — Meta's subscription handshake. The verify token is the app
-//          operator's META_WEBHOOK_VERIFY_TOKEN: Meta configures one
+//          operator's META_WEBHOOK_VERIFY_TOKEN (or the token derived
+//          from META_APP_SECRET, see lib/meta/verify-token): Meta configures one
 //          callback per app, not per page.
 //   POST — X-Hub-Signature-256 checked against META_APP_SECRET (same
 //          helper as WhatsApp), acknowledged immediately, processed in
@@ -19,6 +20,7 @@ import { fetchMetaUserProfile } from '@/lib/channels/meta-graph'
 import { processMetaWebhookEvents } from '@/lib/channels/meta-inbound'
 import { dispatchInboundToBot } from '@/lib/assistant/engine'
 import { parseMetaWebhook } from '@/lib/channels/meta-webhook'
+import { webhookVerifyToken } from '@/lib/meta/verify-token'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
@@ -40,9 +42,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Missing verification parameters' }, { status: 400 })
   }
 
-  const expected = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim()
+  const expected = webhookVerifyToken()
   if (!expected) {
-    console.error('[meta-webhook] META_WEBHOOK_VERIFY_TOKEN is not set — cannot verify subscription')
+    console.error('[meta-webhook] no verify token (META_WEBHOOK_VERIFY_TOKEN or META_APP_SECRET) — cannot verify subscription')
     return NextResponse.json({ error: 'Verification not configured' }, { status: 403 })
   }
   if (!verifyTokenMatches(expected, presented)) {

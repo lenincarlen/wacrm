@@ -20,6 +20,7 @@ function form(call: unknown[]): URLSearchParams {
 beforeEach(() => {
   for (const [k, v] of Object.entries(ENV)) vi.stubEnv(k, v)
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -74,7 +75,15 @@ describe('ensureAppWebhooks', () => {
     expect(out).toEqual({ whatsapp: 'failed', page: 'failed' })
   })
 
-  it.each(['META_APP_ID', 'META_APP_SECRET', 'META_WEBHOOK_VERIFY_TOKEN', 'NEXT_PUBLIC_SITE_URL'])(
+  it('derives the verify token from the app secret when unset', async () => {
+    vi.stubEnv('META_WEBHOOK_VERIFY_TOKEN', '')
+    const fetchImpl = okFetch()
+    expect(await ensureAppWebhooks(['page'], fetchImpl)).toEqual({ page: 'ok' })
+    const token = form((fetchImpl.mock.calls as unknown[][])[0]).get('verify_token')
+    expect(token).toMatch(/^[0-9a-f]{64}$/)
+  })
+
+  it.each(['META_APP_ID', 'META_APP_SECRET', 'NEXT_PUBLIC_SITE_URL'])(
     'skips without calling Meta when %s is missing',
     async (name) => {
       vi.stubEnv(name, '')

@@ -1,4 +1,5 @@
 import { NextResponse, after } from 'next/server'
+import { webhookVerifyToken } from '@/lib/meta/verify-token'
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
@@ -175,7 +176,7 @@ export async function GET(request: Request) {
     // Deploy-wide token (also used by /api/meta/webhook). With Embedded
     // Signup the app's webhook is set up once in the Meta dashboard,
     // before any number — and its per-account token — exists.
-    const envToken = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim()
+    const envToken = webhookVerifyToken()
     if (envToken && verifyTokenMatches(envToken, verifyToken)) {
       return new Response(challenge, {
         status: 200,

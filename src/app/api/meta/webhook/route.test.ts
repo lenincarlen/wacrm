@@ -28,6 +28,7 @@ vi.mock('@/lib/channels/admin-client', () => ({
   supabaseAdmin: () => ({ fake: 'db' }),
 }))
 
+import { webhookVerifyToken } from '@/lib/meta/verify-token'
 import { GET, POST } from './route'
 
 const SECRET = 'test-app-secret'
@@ -83,8 +84,16 @@ describe('GET /api/meta/webhook', () => {
     expect(res.status).toBe(403)
   })
 
-  it('rejects everything when no verify token is configured', async () => {
+  it('accepts the token derived from the app secret when none is set', async () => {
     vi.stubEnv('META_WEBHOOK_VERIFY_TOKEN', '')
+    const derived = webhookVerifyToken()!
+    expect((await GET(new Request(url(derived)))).status).toBe(200)
+    expect(((await GET(new Request(url('verify-me')))) as unknown as { status: number }).status).toBe(403)
+  })
+
+  it('rejects everything when neither token nor app secret is configured', async () => {
+    vi.stubEnv('META_WEBHOOK_VERIFY_TOKEN', '')
+    vi.stubEnv('META_APP_SECRET', '')
     vi.spyOn(console, 'error').mockImplementationOnce(() => {})
     const res = (await GET(new Request(url('verify-me')))) as unknown as { status: number }
     expect(res.status).toBe(403)

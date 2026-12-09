@@ -7,7 +7,7 @@
 // connect flows call ensureAppWebhooks() first: it POSTs
 // /{app-id}/subscriptions with the app access token
 // (`{app-id}|{app-secret}`, only known to the server). Meta answers by
-// calling our GET handshake with META_WEBHOOK_VERIFY_TOKEN, so the
+// calling our GET handshake with webhookVerifyToken(), so the
 // callback must already be reachable over HTTPS.
 //
 // Idempotent on Meta's side; never throws — a failure is logged and
@@ -16,6 +16,7 @@
 
 import { PAGE_WEBHOOK_FIELDS } from '@/lib/channels/connect'
 import { META_GRAPH_VERSION } from '@/lib/meta/facebook-login'
+import { webhookVerifyToken } from '@/lib/meta/verify-token'
 
 export type AppWebhookKind = 'whatsapp' | 'page' | 'instagram'
 
@@ -71,7 +72,7 @@ interface Credentials {
 function credentials(): Credentials | null {
   const appId = env('META_APP_ID')
   const secret = env('META_APP_SECRET')?.split(',')[0]?.trim()
-  const verifyToken = env('META_WEBHOOK_VERIFY_TOKEN')
+  const verifyToken = webhookVerifyToken()
   const origin = webhookOrigin(env('NEXT_PUBLIC_SITE_URL'))
   if (!appId || !/^\d+$/.test(appId) || !secret || !verifyToken || !origin) return null
   return { appId, appToken: `${appId}|${secret}`, verifyToken, origin }
@@ -123,6 +124,11 @@ export async function ensureAppWebhooks(
   const unique = [...new Set(kinds)]
   const out: Partial<Record<AppWebhookKind, AppWebhookResult>> = {}
   const creds = credentials()
+  if (!creds && unique.length > 0) {
+    console.warn(
+      '[app-webhooks] skipped: needs META_APP_ID, META_APP_SECRET and an HTTPS NEXT_PUBLIC_SITE_URL',
+    )
+  }
   for (const kind of unique) {
     out[kind] = creds ? await subscribe(kind, creds, fetchImpl) : 'skipped'
   }

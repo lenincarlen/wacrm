@@ -208,6 +208,10 @@ number.
 
 ### Fixed
 
+- Webhooks are registered even when `META_WEBHOOK_VERIFY_TOKEN` is empty:
+  the verify token is then derived from `META_APP_SECRET` (and a skipped
+  registration is now logged instead of failing silently).
+
 - "Connect with Facebook" for pages / Instagram no longer fails when the
   Login configuration issues a system-user token (it can't be extended and
   never expires, so it is used as is).
