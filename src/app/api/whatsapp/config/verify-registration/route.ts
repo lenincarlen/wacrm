@@ -118,11 +118,25 @@ export async function GET() {
 
   // 1. Phone metadata
   try {
-    await verifyPhoneNumber({
+    const phone = await verifyPhoneNumber({
       phoneNumberId: config.phone_number_id,
       accessToken,
     })
     checks.phone_metadata_ok = true
+    // A number already on the Cloud API (e.g. moved over from another
+    // provider) needs no /register call: record it instead of asking
+    // for a PIN the admin may not have.
+    if (!checks.locally_marked_registered && phone.platform_type === 'CLOUD_API') {
+      const registeredAt = new Date().toISOString()
+      const { error } = await supabase
+        .from('whatsapp_config')
+        .update({ registered_at: registeredAt, last_registration_error: null })
+        .eq('account_id', accountId)
+      if (!error) {
+        checks.locally_marked_registered = true
+        config.registered_at = registeredAt
+      }
+    }
   } catch (err) {
     errors.push(
       t('whatsappConfig.phoneCheckFailed', { message: err instanceof Error ? err.message : String(err) }),

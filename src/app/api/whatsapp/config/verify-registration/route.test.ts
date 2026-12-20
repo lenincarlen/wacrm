@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ensureAppWebhooks = vi.fn()
+const configUpdates: Record<string, unknown>[] = []
+let phoneInfo: Record<string, unknown> = {}
 
-const STORED = {
+let STORED: Record<string, unknown>
+const BASE = {
   phone_number_id: '111',
   waba_id: '222',
   access_token: 'enc',
@@ -12,6 +15,11 @@ const STORED = {
 function builder(table: string) {
   const b: Record<string, unknown> = {}
   for (const m of ['select', 'eq']) b[m] = vi.fn(() => b)
+  b.update = vi.fn((patch: Record<string, unknown>) => {
+    if (table === 'whatsapp_config') configUpdates.push(patch)
+    return b
+  })
+  b.then = (resolve: (v: unknown) => unknown) => resolve({ data: null, error: null })
   b.maybeSingle = vi.fn(async () =>
     table === 'profiles'
       ? { data: { account_id: 'acct-1' }, error: null }
@@ -28,7 +36,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }))
 vi.mock('@/lib/whatsapp/encryption', () => ({ decrypt: vi.fn(() => 'token') }))
 vi.mock('@/lib/whatsapp/meta-api', () => ({
-  verifyPhoneNumber: vi.fn(async () => ({})),
+  verifyPhoneNumber: vi.fn(async () => phoneInfo),
   getSubscribedApps: vi.fn(async () => [{ id: 'app' }]),
 }))
 vi.mock('@/lib/rate-limit', () => ({
@@ -43,7 +51,13 @@ vi.mock('@/lib/meta/app-webhooks', () => ({
 import { GET } from './route'
 
 describe('GET /api/whatsapp/config/verify-registration', () => {
-  beforeEach(() => ensureAppWebhooks.mockReset())
+  beforeEach(() => {
+    ensureAppWebhooks.mockReset()
+    ensureAppWebhooks.mockResolvedValue({ whatsapp: 'ok' })
+    STORED = { ...BASE }
+    phoneInfo = {}
+    configUpdates.length = 0
+  })
 
   it('re-registers the app WhatsApp webhook and reports it', async () => {
     ensureAppWebhooks.mockResolvedValue({ whatsapp: 'ok' })
@@ -59,5 +73,23 @@ describe('GET /api/whatsapp/config/verify-registration', () => {
     const json = await (await GET()).json()
     expect(json.checks.app_webhook).toBe('failed')
     expect(json.errors).toHaveLength(1)
+  })
+
+  it('records a number already on the Cloud API as registered', async () => {
+    STORED = { ...BASE, registered_at: null }
+    phoneInfo = { platform_type: 'CLOUD_API' }
+    const json = await (await GET()).json()
+    expect(configUpdates).toHaveLength(1)
+    expect(configUpdates[0].registered_at).toEqual(expect.any(String))
+    expect(json.checks.locally_marked_registered).toBe(true)
+    expect(json.live).toBe(true)
+  })
+
+  it('leaves an unregistered number alone when Meta does not report the Cloud API', async () => {
+    STORED = { ...BASE, registered_at: null }
+    phoneInfo = { platform_type: 'NOT_APPLICABLE' }
+    const json = await (await GET()).json()
+    expect(configUpdates).toHaveLength(0)
+    expect(json.live).toBe(false)
   })
 })

@@ -153,6 +153,8 @@ longer conversations.
 - **Verify with Meta** (Settings → WhatsApp) also registers the app's
   WhatsApp webhook again, so a missing callback URL is repaired without
   re-entering the token.
+  It also marks a number Meta already has on the Cloud API (for example
+  one moved over from another provider) as registered, without a PIN.
 - **Multichannel inbox.** Messenger and Instagram messages arrive
   through the new `/api/meta/webhook` endpoint (set
   `META_WEBHOOK_VERIFY_TOKEN`) and show up in the inbox with a channel
