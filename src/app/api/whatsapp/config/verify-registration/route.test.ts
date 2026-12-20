@@ -82,6 +82,7 @@ describe('GET /api/whatsapp/config/verify-registration', () => {
     expect(configUpdates).toHaveLength(1)
     expect(configUpdates[0].registered_at).toEqual(expect.any(String))
     expect(json.checks.locally_marked_registered).toBe(true)
+    expect(json.platform_type).toBe('CLOUD_API')
     expect(json.live).toBe(true)
   })
 

@@ -108,6 +108,7 @@ export async function GET() {
     app_webhook: 'skipped',
   }
   const errors: string[] = []
+  let platformType: string | null = null
 
   // 0. App-level webhook (callback URL + "messages" field). Idempotent,
   // so re-checking also repairs it without re-entering the token.
@@ -123,6 +124,7 @@ export async function GET() {
       accessToken,
     })
     checks.phone_metadata_ok = true
+    platformType = phone.platform_type ?? null
     // A number already on the Cloud API (e.g. moved over from another
     // provider) needs no /register call: record it instead of asking
     // for a PIN the admin may not have.
@@ -182,6 +184,7 @@ export async function GET() {
     errors,
     last_registration_error: config.last_registration_error ?? null,
     registered_at: config.registered_at ?? null,
+    platform_type: platformType,
     subscribed_apps_at: config.subscribed_apps_at ?? null,
   })
 }
