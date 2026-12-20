@@ -121,6 +121,16 @@ describe("explainMetaError — wrong object ids", () => {
 });
 
 describe("explainMetaError — registration and PIN", () => {
+  it("explains the SMB (WhatsApp Business app) register refusal", () => {
+    const x = explainMetaError(
+      metaErr({ code: 100, message: "Register endpoint is not available for SMB businesses." }),
+      "register",
+    );
+    expect(x.side).toBe("user");
+    expect(x.summary).toMatch(/WhatsApp Business app/);
+    expect(x.summary).not.toMatch(/copied exactly/);
+  });
+
   it("133010 → number not registered → needs PIN + /register", () => {
     const x = explainMetaError(metaErr({ code: 133010 }), "verify_number");
     expect(x.field).toBe("pin");

@@ -212,6 +212,16 @@ export function explainMetaError(
   }
 
   if (code === 100) {
+    if (step === 'register' && /not available for SMB/i.test(err.message)) {
+      return build(
+        'This number belongs to the WhatsApp Business app on a phone (coexistence), so Meta does not ' +
+          'allow registering it on the Cloud API. Delete the account in the WhatsApp Business app ' +
+          '(Settings → Account → Delete account), add the number again in WhatsApp Manager, verify it ' +
+          'by SMS, then save here with a new PIN.',
+        'phone_number_id',
+        'user',
+      )
+    }
     if (step === 'register' && /pin/i.test(err.message)) {
       return build(
         `Meta rejected the two-step verification PIN: ${err.message}. Enter the 6-digit PIN set in ` +
