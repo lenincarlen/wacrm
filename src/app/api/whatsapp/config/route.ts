@@ -15,6 +15,7 @@ import { appSubscriptionState } from '@/lib/whatsapp/waba-pairing'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { saveWhatsAppConnection } from '@/lib/whatsapp/connect-number'
+import { ensureAppWebhooks } from '@/lib/meta/app-webhooks'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -216,10 +217,16 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { phone_number_id, waba_id, access_token, verify_token, pin } = body
 
-    return await saveWhatsAppConnection(
+    // Same as Embedded Signup: point the app's WhatsApp webhook at this
+    // deploy (no-op without the Meta app settings) before saving.
+    const webhooks = await ensureAppWebhooks(['whatsapp'])
+
+    const res = await saveWhatsAppConnection(
       { supabase, accountId, userId },
       { phone_number_id, waba_id, access_token, verify_token, pin },
     )
+    const json = (await res.json()) as Record<string, unknown>
+    return NextResponse.json({ ...json, app_webhook: webhooks.whatsapp }, { status: res.status })
   } catch (error) {
     if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
       return toErrorResponse(error)

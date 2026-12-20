@@ -51,7 +51,8 @@ longer conversations.
   `instagram`) at this deploy, using `META_APP_ID`, `META_APP_SECRET`,
   `META_WEBHOOK_VERIFY_TOKEN` and the HTTPS `NEXT_PUBLIC_SITE_URL`. No more
   manual webhook forms in the Meta dashboard; a failure is logged and the
-  connection still goes through.
+  connection still goes through. The manual WhatsApp form (IDs + token)
+  registers the WhatsApp webhook the same way.
 - Public legal pages for the Meta app review: `/privacidad` (privacy
   policy, with a `#eliminar-datos` section usable as the data deletion
   instructions URL) and `/terminos` (terms of use), in es/en/pt/ko. They

@@ -106,6 +106,9 @@ const meta = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/whatsapp/meta-api', () => meta)
 
+const webhooks = vi.hoisted(() => ({ ensureAppWebhooks: vi.fn(async () => ({ whatsapp: 'ok' })) }))
+vi.mock('@/lib/meta/app-webhooks', () => webhooks)
+
 import { DELETE, GET, POST } from './route'
 import { __resetRateLimitForTests } from '@/lib/rate-limit'
 
@@ -146,6 +149,7 @@ beforeEach(() => {
   serviceRole.lookups = 0
   supabaseMock = makeSupabaseMock()
   for (const fn of Object.values(meta)) fn.mockClear()
+  webhooks.ensureAppWebhooks.mockClear()
 })
 
 describe('POST /api/whatsapp/config', () => {
@@ -156,6 +160,7 @@ describe('POST /api/whatsapp/config', () => {
 
     expect(res.status).toBe(403)
     expect(metaCallCount()).toBe(0)
+    expect(webhooks.ensureAppWebhooks).not.toHaveBeenCalled()
     expect(serviceRole.lookups).toBe(0)
     expect(configInserts).toHaveLength(0)
     expect(configUpdates).toHaveLength(0)
@@ -178,7 +183,8 @@ describe('POST /api/whatsapp/config', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body).toMatchObject({ success: true, saved: true, registered: true })
+    expect(body).toMatchObject({ success: true, saved: true, registered: true, app_webhook: 'ok' })
+    expect(webhooks.ensureAppWebhooks).toHaveBeenCalledWith(['whatsapp'])
     expect(meta.verifyPhoneNumber).toHaveBeenCalledTimes(1)
     expect(meta.listWabaPhoneNumbers).toHaveBeenCalledTimes(1)
     expect(meta.registerPhoneNumber).toHaveBeenCalledTimes(1)
