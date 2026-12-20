@@ -3227,6 +3227,7 @@
       "noConfigShort": "Nenhuma configuração do WhatsApp salva ainda.",
       "tokenUndecryptable": "Não é possível descriptografar o token de acesso salvo — provavelmente a ENCRYPTION_KEY mudou. Informe o token novamente para corrigir.",
       "phoneCheckFailed": "Falha na verificação dos dados do número: {message}",
+      "appWebhookFailed": "Não foi possível registrar o webhook do WhatsApp no app da Meta. Verifique META_APP_ID, META_APP_SECRET e se o domínio HTTPS responde.",
       "wabaNoApps": "O WABA não tem apps inscritos. Salve a configuração novamente para inscrevê-lo.",
       "wabaCheckFailed": "Falha na verificação da inscrição do WABA: {message}",
       "noWabaId": "Nenhum WABA ID registrado — os webhooks não podem ser conectados sem ele. Adicione-o no formulário e salve novamente."

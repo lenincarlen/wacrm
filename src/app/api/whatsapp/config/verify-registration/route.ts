@@ -7,6 +7,7 @@ import {
 } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { ensureAppWebhooks } from '@/lib/meta/app-webhooks'
 
 const t = getT('Api')
 
@@ -97,14 +98,23 @@ export async function GET() {
     phone_metadata_ok: boolean
     waba_subscribed_to_app: boolean | null
     locally_marked_registered: boolean
+    app_webhook: 'ok' | 'failed' | 'skipped'
   } = {
     config_exists: true,
     token_decryptable: true,
     phone_metadata_ok: false,
     waba_subscribed_to_app: null,
     locally_marked_registered: config.registered_at != null,
+    app_webhook: 'skipped',
   }
   const errors: string[] = []
+
+  // 0. App-level webhook (callback URL + "messages" field). Idempotent,
+  // so re-checking also repairs it without re-entering the token.
+  checks.app_webhook = (await ensureAppWebhooks(['whatsapp'])).whatsapp ?? 'skipped'
+  if (checks.app_webhook === 'failed') {
+    errors.push(t('whatsappConfig.appWebhookFailed'))
+  }
 
   // 1. Phone metadata
   try {

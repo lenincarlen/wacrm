@@ -3227,6 +3227,7 @@
       "noConfigShort": "No WhatsApp configuration saved yet.",
       "tokenUndecryptable": "Stored access token can't be decrypted — likely ENCRYPTION_KEY changed. Re-enter the token to repair.",
       "phoneCheckFailed": "Phone metadata check failed: {message}",
+      "appWebhookFailed": "Could not register the WhatsApp webhook on the Meta app. Check META_APP_ID, META_APP_SECRET and that the HTTPS domain responds.",
       "wabaNoApps": "WABA has no subscribed apps. Re-save the configuration to subscribe.",
       "wabaCheckFailed": "WABA subscription check failed: {message}",
       "noWabaId": "No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save."

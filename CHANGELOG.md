@@ -150,6 +150,9 @@ longer conversations.
   Needs `META_PAGES_LOGIN_CONFIG_ID`; the manual form is still available.
 - The WhatsApp webhook also accepts `META_WEBHOOK_VERIFY_TOKEN` as its
   verify token, so the app webhook can be set up before any number.
+- **Verify with Meta** (Settings → WhatsApp) also registers the app's
+  WhatsApp webhook again, so a missing callback URL is repaired without
+  re-entering the token.
 - **Multichannel inbox.** Messenger and Instagram messages arrive
   through the new `/api/meta/webhook` endpoint (set
   `META_WEBHOOK_VERIFY_TOKEN`) and show up in the inbox with a channel
