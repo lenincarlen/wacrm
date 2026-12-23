@@ -178,6 +178,16 @@ export async function GET() {
     (checks.waba_subscribed_to_app ?? false) &&
     checks.locally_marked_registered
 
+  // A failed save leaves status 'disconnected' (the inbox banner reads
+  // it); once every check passes the connection is live again.
+  if (live && config.status !== 'connected') {
+    const { error } = await supabase
+      .from('whatsapp_config')
+      .update({ status: 'connected', last_registration_error: null })
+      .eq('account_id', accountId)
+    if (!error) config.last_registration_error = null
+  }
+
   return NextResponse.json({
     live,
     checks,

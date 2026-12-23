@@ -10,6 +10,7 @@ const BASE = {
   waba_id: '222',
   access_token: 'enc',
   registered_at: '2026-12-01T00:00:00Z',
+  status: 'connected',
 }
 
 function builder(table: string) {
@@ -92,5 +93,19 @@ describe('GET /api/whatsapp/config/verify-registration', () => {
     const json = await (await GET()).json()
     expect(configUpdates).toHaveLength(0)
     expect(json.live).toBe(false)
+  })
+
+  it('flips a live but disconnected config back to connected', async () => {
+    STORED = { ...BASE, status: 'disconnected', last_registration_error: 'old' }
+    const json = await (await GET()).json()
+    expect(json.live).toBe(true)
+    expect(configUpdates).toEqual([{ status: 'connected', last_registration_error: null }])
+    expect(json.last_registration_error).toBeNull()
+  })
+
+  it('does not touch the status when the check is not live', async () => {
+    STORED = { ...BASE, status: 'disconnected', registered_at: null }
+    await GET()
+    expect(configUpdates).toHaveLength(0)
   })
 })

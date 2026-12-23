@@ -155,6 +155,8 @@ longer conversations.
   re-entering the token.
   It also marks a number Meta already has on the Cloud API (for example
   one moved over from another provider) as registered, without a PIN.
+  When every check passes it also marks the connection as connected again,
+  so the inbox stops showing "WhatsApp is not connected".
 - Saving a WhatsApp number that still lives in the WhatsApp Business app
   now explains how to move it to the Cloud API instead of blaming the
   Phone Number ID.
