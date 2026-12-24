@@ -1997,6 +1997,28 @@
       },
       "showManual": "Conectar manualmente com IDs e token (avançado)"
     },
+    "whatsappWaha": {
+      "title": "WhatsApp por QR (WAHA)",
+      "description": "Vincule o WhatsApp do celular como mais um dispositivo, igual ao WhatsApp Web. O número continua no app do celular; não precisa de Meta nem SendPulse.",
+      "risk": "Não é a via oficial: o WhatsApp pode bloquear o número. O CRM só responde a quem escreve; nunca faça envios em massa e abra o app do celular com frequência.",
+      "loading": "Verificando o WAHA…",
+      "missingEnv": "Faltam configurações no servidor: {vars}",
+      "unreachable": "O CRM não consegue falar com o WAHA. Verifique se o serviço WAHA está ligado.",
+      "activate": "Conectar por QR",
+      "activating": "Iniciando…",
+      "replacesMeta": "Substitui a conexão do WhatsApp pela Meta salva no CRM. Instagram e Messenger não mudam.",
+      "starting": "Iniciando o WhatsApp…",
+      "scanTitle": "Escaneie o QR com o celular",
+      "scanSteps": "No celular da empresa: WhatsApp → Configurações → Dispositivos conectados → Conectar um dispositivo, e aponte a câmera para este QR.",
+      "connected": "Conectado",
+      "connectedAs": "Vinculado ao {phone}",
+      "failed": "O WhatsApp não consegue conectar. Ele tenta de novo sozinho; se continuar, desvincule e escaneie o QR outra vez.",
+      "stopped": "A sessão está parada.",
+      "restart": "Iniciar de novo",
+      "logout": "Desvincular",
+      "logoutDone": "WhatsApp desvinculado",
+      "startError": "Não foi possível iniciar o WAHA: {message}"
+    },
     "sections": {
       "overview": "Visão geral",
       "profile": "Seu perfil",

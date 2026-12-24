@@ -1997,6 +1997,28 @@
       },
       "showManual": "Connect manually with IDs and token (advanced)"
     },
+    "whatsappWaha": {
+      "title": "WhatsApp by QR (WAHA)",
+      "description": "Link the phone's WhatsApp as one more device, just like WhatsApp Web. The number stays in the phone app; no Meta or SendPulse needed.",
+      "risk": "This is not the official route: WhatsApp may ban the number. The CRM only replies to people who write in; never send bulk messages and open the phone app often.",
+      "loading": "Checking WAHA…",
+      "missingEnv": "Missing server settings: {vars}",
+      "unreachable": "The CRM can't reach WAHA. Check that the WAHA service is running.",
+      "activate": "Connect by QR",
+      "activating": "Starting…",
+      "replacesMeta": "Replaces the Meta WhatsApp connection saved in the CRM. Instagram and Messenger are unchanged.",
+      "starting": "Starting WhatsApp…",
+      "scanTitle": "Scan the QR with the phone",
+      "scanSteps": "On the business phone: WhatsApp → Settings → Linked devices → Link a device, and point the camera at this QR.",
+      "connected": "Connected",
+      "connectedAs": "Linked to {phone}",
+      "failed": "WhatsApp can't connect. It retries on its own; if it keeps failing, unlink and scan the QR again.",
+      "stopped": "The session is stopped.",
+      "restart": "Start again",
+      "logout": "Unlink",
+      "logoutDone": "WhatsApp unlinked",
+      "startError": "Couldn't start WAHA: {message}"
+    },
     "sections": {
       "overview": "Overview",
       "profile": "Your profile",

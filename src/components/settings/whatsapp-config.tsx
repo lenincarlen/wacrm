@@ -18,6 +18,8 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslations } from 'next-intl';
 import { WhatsAppEmbeddedSignup } from './whatsapp-embedded-signup';
+import { WhatsAppWaha } from './whatsapp-waha';
+import { isWahaPhoneNumberId } from '@/lib/whatsapp/waha/ids';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -544,6 +546,19 @@ export function WhatsAppConfig() {
   );
 
   const manualVisible = !!config || showManual;
+  const refreshConfig = async () => {
+    if (accountId) await fetchConfig(accountId);
+  };
+
+  // Linked by QR (WAHA): the Meta credentials don't apply.
+  if (isWahaPhoneNumberId(config?.phone_number_id)) {
+    return (
+      <section className="animate-in fade-in-50 duration-200">
+        <SettingsPanelHead title={t("title")} description={t("description")} />
+        <WhatsAppWaha canEdit={canEditSettings} onChanged={refreshConfig} />
+      </section>
+    );
+  }
 
   return (
     <section className="animate-in fade-in-50 duration-200">
@@ -554,6 +569,8 @@ export function WhatsAppConfig() {
       <div className={manualVisible ? "grid gap-6 lg:grid-cols-[1fr_380px]" : "grid gap-6"}>
       {/* Main config form */}
       <div className="space-y-6">
+        <WhatsAppWaha canEdit={canEditSettings} onChanged={refreshConfig} />
+
         <WhatsAppEmbeddedSignup
           onConnected={async () => {
             if (accountId) await fetchConfig(accountId);

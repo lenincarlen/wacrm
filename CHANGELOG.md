@@ -45,6 +45,17 @@ longer conversations.
 
 ### Added
 
+- **WhatsApp by QR (WAHA).** A WhatsApp number can now be linked by
+  scanning a QR, like WhatsApp Web, through a self-hosted
+  [WAHA](https://waha.devlike.pro) server: Settings → WhatsApp →
+  "WhatsApp by QR (WAHA)". The number stays in the phone's WhatsApp
+  Business app; no Meta app, token or partner (BSP) is needed to send.
+  Inbound messages, read receipts, "typing…", text, media, reactions and
+  delivery statuses work through the same inbox, assistant, flows and
+  automations as the Cloud API; interactive lists and buttons go out as
+  numbered text, and templates are not available. Not official: WhatsApp
+  may ban the number. Needs `WAHA_URL`, `WAHA_API_KEY` and
+  `WAHA_WEBHOOK_SECRET` (see `.env.local.example`). No migration.
 - **Webhooks registered automatically.** Connecting WhatsApp, a Facebook
   page or an Instagram account through "Connect with Facebook" now points
   the Meta app's webhooks (`whatsapp_business_account`, `page`,
