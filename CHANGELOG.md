@@ -201,6 +201,10 @@ longer conversations.
 
 ### Changed
 
+- **New sign-in page look.** The form sits on the left and a brand panel on
+  the right lists the channels (WhatsApp, Messenger, Instagram). The
+  password field has a show/hide button. Sign-in itself is unchanged; small
+  screens show only the form.
 - **Channel connection is "Connect with Facebook" first**, like Kommo or
   SendPulse. The button for WhatsApp and for Messenger/Instagram is always
   shown. When the server is missing its Meta app, login configuration or
